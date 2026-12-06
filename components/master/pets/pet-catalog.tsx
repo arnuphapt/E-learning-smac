@@ -10,15 +10,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type TierFilter = "all" | "common" | "rare";
+type TierFilter = "all" | "common" | "rare" | "legendary";
 
 const FILTERS: { value: TierFilter; label: string }[] = [
   { value: "all", label: "ทั้งหมด" },
   { value: "common", label: "ทั่วไป" },
   { value: "rare", label: "หายาก" },
+  { value: "legendary", label: "ตำนาน" },
 ];
 
 function TierBadge({ item }: { item: PetCatalogItem }) {
+  if (item.tier === "legendary") {
+    return (
+      <Badge className="gap-1 bg-violet-600 text-white">
+        <SparklesIcon className="size-3" aria-hidden="true" />
+        ตำนาน
+      </Badge>
+    );
+  }
   return item.tier === "rare" ? (
     <Badge className="gap-1 bg-amber-accent text-amber-accent-foreground">
       <SparklesIcon className="size-3" aria-hidden="true" />
@@ -105,6 +114,7 @@ export function PetCatalogView() {
           { label: "สัตว์ทั้งหมด", value: items.length, icon: <PawPrintIcon /> },
           { label: "เปิดใช้งาน", value: items.filter((s) => s.active).length, icon: <EggIcon />, tone: "success" },
           { label: "หายาก", value: items.filter((s) => s.tier === "rare").length, icon: <SparklesIcon />, tone: "warning" },
+          { label: "ตำนาน", value: items.filter((s) => s.tier === "legendary").length, icon: <SparklesIcon /> },
           {
             label: "ฟักแล้ว (รวมทุกคน)",
             value: items.reduce((n, s) => n + s.hatchedCount, 0),

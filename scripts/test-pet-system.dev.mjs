@@ -141,6 +141,7 @@ async function run() {
     // 0. Constants + seed sanity
     assert.equal((await rpc("pet_egg_price")).data, 200);
     assert.equal((await rpc("pet_rare_chance")).data, 0.15);
+    assert.equal((await rpc("pet_legendary_chance")).data, 0.03);
     const { data: species } = await admin.from("pet_species").select("id, tier, active, model_path");
     assert.ok(species.length > 0, "pet_species must be seeded");
     assert.ok(species.some((s) => s.id === "Alpaca_Baby" && s.tier === "common"), "Alpaca_Baby common must exist");
@@ -302,7 +303,7 @@ async function run() {
     assert.ok(anonRpcErr, "anon must not execute pet RPCs");
 
     // 5. Rarity stats: STATS_USERS x STATS_PER_USER hatches (a user can only hold one pending egg)
-    const tally = { common: 0, rare: 0 };
+    const tally = { common: 0, rare: 0, legendary: 0 };
     await Promise.all(
       statsUsers.map(async (userId) => {
         for (let i = 0; i < STATS_PER_USER; i++) {
@@ -318,10 +319,10 @@ async function run() {
         }
       }),
     );
-    const total = tally.common + tally.rare;
+    const total = tally.common + tally.rare + tally.legendary;
     const rareRate = tally.rare / total;
     console.log(
-      `rarity stats: ${total} hatches, common ${tally.common}, rare ${tally.rare} (${(rareRate * 100).toFixed(1)}%, expected 15%)`,
+      `rarity stats: ${total} hatches, common ${tally.common}, rare ${tally.rare} (${(rareRate * 100).toFixed(1)}%, expected 15%), legendary ${tally.legendary} (${((tally.legendary / total) * 100).toFixed(1)}%, expected 3%)`,
     );
     assert.equal(total, STATS_USERS * STATS_PER_USER);
     assert.ok(rareRate > 0.1 && rareRate < 0.2, `rare rate ${rareRate} outside 10-20%`);

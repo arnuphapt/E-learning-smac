@@ -202,6 +202,12 @@ export function PetCollection() {
                   หายาก
                 </Badge>
               )}
+              {selected.tier === "legendary" && (
+                <Badge className="shrink-0 gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                  <SparklesIcon className="size-3" aria-hidden="true" />
+                  ตำนาน
+                </Badge>
+              )}
             </div>
             <span className="text-xs text-muted-foreground">
               {selected.hatchedAt ? `ฟักเมื่อ ${formatPetDate(selected.hatchedAt)}` : ""}
