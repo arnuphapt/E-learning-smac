@@ -507,6 +507,7 @@ export type Database = {
           answered_at: string
           chosen: string
           correct: boolean
+          elapsed_ms: number | null
           points: number
           question_idx: number
           session_id: string
@@ -516,6 +517,7 @@ export type Database = {
           answered_at?: string
           chosen: string
           correct: boolean
+          elapsed_ms?: number | null
           points: number
           question_idx: number
           session_id: string
@@ -525,6 +527,7 @@ export type Database = {
           answered_at?: string
           chosen?: string
           correct?: boolean
+          elapsed_ms?: number | null
           points?: number
           question_idx?: number
           session_id?: string
@@ -1687,6 +1690,15 @@ export type Database = {
           p_session: string
         }
         Returns: string
+      }
+      live_session_rankings: {
+        Args: { p_session: string }
+        Returns: {
+          correct: number
+          score: number
+          total_elapsed_ms: number
+          user_id: string
+        }[]
       }
       live_session_totals: {
         Args: { p_session: string }

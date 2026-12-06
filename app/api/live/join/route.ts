@@ -3,6 +3,7 @@ import { isStaffRole } from "@/lib/roles";
 import { canStudentAccessCourse } from "@/lib/course-access";
 import { loadStudentContext } from "@/lib/file-access";
 import { json, getLiveCaller } from "@/lib/live-server";
+import type { PetDb } from "@/lib/pets";
 
 export async function POST(req: NextRequest) {
   try {
@@ -78,7 +79,24 @@ export async function POST(req: NextRequest) {
       return json({ error: "ไม่พบห้อง" }, 404);
     }
 
-    return json({ id: session.id });
+    let firstEgg = false;
+    if (!staff) {
+      try {
+        const { data: granted, error: eggErr } = await (db as unknown as PetDb).rpc(
+          "pet_grant_first_egg",
+          { p_user: callerId },
+        );
+        if (eggErr) {
+          console.error("pet_grant_first_egg failed:", eggErr.message);
+        } else {
+          firstEgg = granted === true;
+        }
+      } catch (e) {
+        console.error("pet_grant_first_egg failed:", e instanceof Error ? e.message : e);
+      }
+    }
+
+    return json({ id: session.id, firstEgg });
   } catch (e) {
     console.error("Live join failed:", e instanceof Error ? e.message : e);
     return json({ error: "Failed to join live session" }, 500);

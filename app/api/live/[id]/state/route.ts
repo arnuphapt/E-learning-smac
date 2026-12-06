@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { rankRows } from "@/lib/live";
 import { json, getLiveCaller, readLiveRows } from "@/lib/live-server";
+import { petAssetUrl } from "@/lib/pet-asset-path";
+import type { PetDb } from "@/lib/pets";
 
 interface LiveSessionInfo {
   id: string;
@@ -164,6 +166,31 @@ async function computeStandings(
   };
 }
 
+// Host podium only: partner model URL per top-3 user (userId -> modelUrl). Users without a hatched partner are omitted.
+async function loadPodiumPartners(db: SupabaseClient<Database>, userIds: string[]): Promise<Record<string, string>> {
+  if (!userIds.length) return {};
+  const petDb = db as unknown as PetDb;
+  const { data: pets, error } = await petDb
+    .from("pets")
+    .select("user_id, species_id")
+    .eq("is_partner", true)
+    .not("hatched_at", "is", null)
+    .in("user_id", userIds);
+  if (error) throw error;
+  const rows = (pets ?? []) as { user_id: string; species_id: string | null }[];
+  const speciesIds = [...new Set(rows.map((r) => r.species_id).filter((s): s is string => !!s))];
+  if (!speciesIds.length) return {};
+  const { data: species, error: sErr } = await petDb.from("pet_species").select("id, model_path").in("id", speciesIds);
+  if (sErr) throw sErr;
+  const pathById = new Map(((species ?? []) as { id: string; model_path: string }[]).map((s) => [s.id, s.model_path]));
+  const out: Record<string, string> = {};
+  for (const r of rows) {
+    const path = r.species_id ? pathById.get(r.species_id) : undefined;
+    if (path) out[r.user_id] = petAssetUrl(path);
+  }
+  return out;
+}
+
 async function getQuestionTeam(
   db: SupabaseClient<Database>,
   sessionId: string,
@@ -235,6 +262,7 @@ export async function GET(
         const [
           { data: qData, error: qErr },
           { data: myAnswer, error: myErr },
+          { data: mySessionAnswers, error: myScoreErr },
           { count: answeredCount, error: aErr },
           { count: playerCount, error: pErr },
           meTeam,
@@ -245,6 +273,11 @@ export async function GET(
           db.from("live_answers").select("chosen")
             .eq("session_id", session.id).eq("question_idx", session.current_index)
             .eq("user_id", callerId).maybeSingle(),
+          !isHost
+            ? db.from("live_answers").select("points")
+                .eq("session_id", session.id).eq("user_id", callerId)
+                .lt("question_idx", session.current_index)
+            : Promise.resolve({ data: null as { points: number }[] | null, error: null }),
           isHost
             ? db.from("live_answers").select("*", { count: "exact", head: true })
                 .eq("session_id", session.id).eq("question_idx", session.current_index)
@@ -256,6 +289,7 @@ export async function GET(
         ]);
         if (qErr) throw qErr;
         if (myErr) throw myErr;
+        if (myScoreErr) throw myScoreErr;
         if (aErr) throw aErr;
         if (pErr) throw pErr;
 
@@ -276,9 +310,14 @@ export async function GET(
           ...(isHost ? { answeredCount: answeredCount ?? 0, playerCount: playerCount ?? 0 } : {}),
         };
 
+        const totalScore = !isHost
+          ? (mySessionAnswers || []).reduce((sum, r) => sum + (Number(r.points) || 0), 0)
+          : undefined;
+
         phaseMe = {
           answered: !!myAnswer,
           chosen: myAnswer ? myAnswer.chosen : null,
+          ...(!isHost ? { totalScore } : {}),
           ...(session.team_mode && !isHost ? { team: meTeam } : {}),
         };
         break;
@@ -425,12 +464,14 @@ export async function GET(
         const teamBoard = session.team_mode ? standings.teamBoard : undefined;
         const meTeam = session.team_mode ? standings.meTeam : undefined;
         const teams = session.team_mode ? standings.teams : undefined;
+        const podiumPartners = isHost ? await loadPodiumPartners(db, standings.top3.map((p) => p.userId)) : undefined;
 
         phaseState = {
           index: session.current_index,
           total: session.total,
           top5: standings.top5,
           top3: standings.top3,
+          ...(podiumPartners ? { podiumPartners } : {}),
           playerCount: standings.playerCount,
           ...(session.team_mode ? { teamBoard, teams } : {}),
         };

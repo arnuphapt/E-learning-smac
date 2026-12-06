@@ -239,3 +239,47 @@
     background: color-mix(in oklab, var(--sidebar-foreground) 40%, transparent);
   }
 }
+
+@keyframes mv-hop {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-16px); }
+  55% { transform: translateY(0); }
+  75% { transform: translateY(-6px); }
+}
+@keyframes mv-droop {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+@keyframes mv-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes mv-pop-in {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes mv-float-up {
+  0% { transform: translateY(8px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-18px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mv-idle { animation: mv-bob 2.4s ease-in-out infinite; }
+  .mv-hop { animation: mv-hop 0.9s ease-in-out 2; }
+  .mv-droop { animation: mv-droop 0.5s ease-in-out 3; transform-origin: 50% 90%; }
+  .mv-pop { animation: mv-pop-in 0.35s ease-out both; }
+  .mv-float { animation: mv-float-up 1.2s ease-out both; }
+}
+
+model-viewer {
+  --poster-color: transparent;
+  --progress-bar-color: transparent;
+  --progress-bar-height: 0px;
+}
+
+model-viewer::part(default-progress-bar) {
+  display: none;
+}
