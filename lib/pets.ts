@@ -3,7 +3,7 @@ import { json, readLiveRows } from "@/lib/live-server";
 import { petAssetUrl } from "@/lib/pet-asset-path";
 import { foundSpeciesIds, lockedSpecies, type LockedSpecies } from "@/lib/pet-evolution";
 
-export type PetTier = "common" | "rare";
+export type PetTier = "common" | "rare" | "legendary";
 
 export interface PetEvolution {
   toId: string;

@@ -410,6 +410,12 @@ export function HatchScene({
                   หายาก
                 </Badge>
               )}
+              {hatchedPet.tier === "legendary" && (
+                <Badge className="gap-1 rounded-full bg-violet-600 px-3 py-0.5 text-xs font-bold text-white">
+                  <SparklesIcon className="size-3" aria-hidden="true" />
+                  ตำนาน
+                </Badge>
+              )}
             </div>
             <h2 className="text-2xl font-bold text-foreground sm:text-[28px]">
               ได้ {hatchedPet.name}
