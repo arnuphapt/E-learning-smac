@@ -44,14 +44,14 @@ export function JoinPinForm() {
         body: JSON.stringify({ pin: trimmedPin, name: trimmedName }),
       });
 
-      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { id?: string; firstEgg?: boolean; error?: string };
       if (!res.ok) {
         setPinError(data.error || "ไม่สามารถเข้าร่วมห้องได้");
         setJoining(false);
         return;
       }
 
-      router.push(`/s/live/${data.id}`);
+      router.push(data.firstEgg ? `/s/live/${data.id}?firstEgg=1` : `/s/live/${data.id}`);
     } catch {
       setPinError("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง");
       setJoining(false);

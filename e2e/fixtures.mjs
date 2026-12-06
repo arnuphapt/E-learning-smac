@@ -256,6 +256,9 @@ export async function cleanFixtures(db) {
   await del(db, "ai_chat_logs", "student_id", userIds);
   await del(db, "ai_chat_logs", "course_id", courseIds);
   await del(db, "ai_chat_logs", "lesson_id", lessonIds);
+  await del(db, "pet_point_grants", "user_id", userIds); // egg system rows of the fixture users (also cascade with the users)
+  await del(db, "pets", "user_id", userIds);
+  await del(db, "pet_wallets", "user_id", userIds);
   await del(db, "questions", "lesson_id", lessonIds);
   await del(db, "tutor_topics", "lesson_id", lessonIds);
   await del(db, "lessons", "id", lessonIds);
@@ -280,6 +283,9 @@ export async function assertNoFixtures(db) {
     ["tutor_attempts", "student_id", FX_PREFIX],
     ["ai_chat_logs", "student_id", FX_PREFIX],
     ["course_instructors", "user_id", FX_PREFIX],
+    ["pets", "user_id", FX_PREFIX],
+    ["pet_wallets", "user_id", FX_PREFIX],
+    ["pet_point_grants", "user_id", FX_PREFIX],
     ["student_grades", "id", FX_PREFIX],
     ["allowed_domains", "domain", "fx-e2e-"],
   ];

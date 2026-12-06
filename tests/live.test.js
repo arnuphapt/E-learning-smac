@@ -252,6 +252,20 @@ describe('Live Quiz Core Lib', () => {
       assert.ok(rows.every((row) => !('rank' in row)));
       assert.deepEqual(rankRows([], 'points'), []);
     });
+
+    it('breaks score ties by correct desc then time asc; only full ties share a rank', () => {
+      const rows = [
+        { id: 'slow', score: 20, correct: 2, ms: 9000 },
+        { id: 'few', score: 20, correct: 1, ms: 1000 },
+        { id: 'fast', score: 20, correct: 2, ms: 5000 },
+        { id: 'top', score: 30, correct: 3, ms: 8000 },
+        { id: 'fast2', score: 20, correct: 2, ms: 5000 },
+      ];
+      const out = rankRows(rows, 'score', [{ key: 'correct' }, { key: 'ms', asc: true }]);
+      assert.deepEqual(out.map((r) => [r.id, r.rank]), [
+        ['top', 1], ['fast', 2], ['fast2', 2], ['slow', 4], ['few', 5],
+      ]);
+    });
   });
 
   describe('isLate around the grace boundary', () => {

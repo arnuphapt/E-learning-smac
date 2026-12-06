@@ -281,15 +281,25 @@ export function teamScore(memberTotals: readonly number[]): number {
   return Math.round(sum / memberTotals.length);
 }
 
-// Sort by score descending, preserving input order for ties, then assign competition ranks.
+// Sort by score descending (then by each `thenBy` key, descending unless asc), preserving input order
+// for full ties, then assign competition ranks: rows share a rank only if score and every thenBy key are equal.
 export function rankRows<T extends object, K extends keyof T>(
   rows: readonly T[],
-  scoreKey: K
+  scoreKey: K,
+  thenBy: ReadonlyArray<{ key: keyof T; asc?: boolean }> = []
 ): Array<T & { rank: number }> {
-  const sorted = [...rows].sort((a, b) => Number(b[scoreKey]) - Number(a[scoreKey]));
+  const keys = [{ key: scoreKey as keyof T, asc: false }, ...thenBy];
+  const cmp = (a: T, b: T) => {
+    for (const { key, asc } of keys) {
+      const d = Number(a[key]) - Number(b[key]);
+      if (d !== 0) return asc ? d : -d;
+    }
+    return 0;
+  };
+  const sorted = [...rows].sort(cmp);
   let rank = 0;
   return sorted.map((row, index) => {
-    if (index === 0 || Number(row[scoreKey]) !== Number(sorted[index - 1][scoreKey])) {
+    if (index === 0 || cmp(row, sorted[index - 1]) !== 0) {
       rank = index + 1;
     }
     return { ...row, rank };

@@ -71,18 +71,18 @@ export async function GET(
 
     // 4. Aggregate answers in SQL, paging the per-player and per-question totals.
     const [{ data: totals, error: aErr }, { data: questionStats, error: qsErr }] = await Promise.all([
-      readLiveRows(() => db.rpc("live_session_totals", { p_session: id }).order("user_id")),
+      readLiveRows(() => db.rpc("live_session_rankings", { p_session: id }).order("user_id")),
       readLiveRows(() => db.rpc("live_question_stats", { p_session: id }).order("idx")),
     ]);
     if (aErr) throw aErr;
     if (qsErr) throw qsErr;
 
     const playerStats = new Map((totals || []).map((row) => [row.user_id, {
-      score: Number(row.score), correct: Number(row.correct),
+      score: Number(row.score), correct: Number(row.correct), ms: Number(row.total_elapsed_ms),
     }]));
 
     const rawPlayers = (playersData || []).map((p) => {
-      const stat = playerStats.get(p.user_id) || { score: 0, correct: 0 };
+      const stat = playerStats.get(p.user_id) || { score: 0, correct: 0, ms: 0 };
       const teamObj = p.team_id ? teamsMap.get(p.team_id) : null;
       return {
         userId: p.user_id,
@@ -90,18 +90,22 @@ export async function GET(
         team: teamObj ? teamObj.name : null,
         score: stat.score,
         correct: stat.correct,
+        totalMs: stat.ms,
       };
     });
 
-    // Sort players by score DESC, then correct DESC, then name ASC
+    // Sort players by score DESC, then correct DESC, then total time ASC, then name ASC (name only orders full ties)
     rawPlayers.sort(
       (a, b) =>
         b.score - a.score ||
         b.correct - a.correct ||
+        a.totalMs - b.totalMs ||
         a.name.localeCompare(b.name, "th")
     );
 
-    const players = rankRows(rawPlayers, "score");
+    // totalMs is only used for ranking; keep it out of the response.
+    const players = rankRows(rawPlayers, "score", [{ key: "correct" }, { key: "totalMs", asc: true }])
+      .map((p) => ({ userId: p.userId, name: p.name, team: p.team, score: p.score, correct: p.correct, rank: p.rank }));
 
     // 5. Teams: (team_mode only, from live_team_results joined to live_teams)
     let teams: Array<TeamResultRow & { rank: number }> = [];

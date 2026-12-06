@@ -65,13 +65,16 @@ export async function GET(req: NextRequest) {
     }
 
     // 5. Fetch per-player SQL totals, never the individual answer rows.
-    const sessionScores = new Map<string, Map<string, number>>(
+    type Stat = { score: number; correct: number; ms: number };
+    const sessionScores = new Map<string, Map<string, Stat>>(
       await Promise.all(
-        targetSessionIds.map(async (sessionId): Promise<[string, Map<string, number>]> => {
+        targetSessionIds.map(async (sessionId): Promise<[string, Map<string, Stat>]> => {
           const { data: totals, error } = await readLiveRows(() => db
-            .rpc("live_session_totals", { p_session: sessionId }).order("user_id"));
+            .rpc("live_session_rankings", { p_session: sessionId }).order("user_id"));
           if (error) throw error;
-          return [sessionId, new Map((totals || []).map((row) => [row.user_id, Number(row.score)]))];
+          return [sessionId, new Map((totals || []).map((row) => [row.user_id, {
+            score: Number(row.score), correct: Number(row.correct), ms: Number(row.total_elapsed_ms),
+          }]))];
         })
       )
     );
@@ -90,7 +93,7 @@ export async function GET(req: NextRequest) {
     // Build history items
     const history = endedSessions.map((s) => {
       const playersInSession = sessionPlayersMap.get(s.id) || [];
-      const userScores = sessionScores.get(s.id) || new Map<string, number>();
+      const userScores = sessionScores.get(s.id) || new Map<string, Stat>();
 
       // Find caller's team
       const callerPlayer = playersInSession.find((p) => p.user_id === callerId);
@@ -99,10 +102,10 @@ export async function GET(req: NextRequest) {
       // Compute rank among all players in this session
       const scoredPlayers = rankRows(playersInSession.map((p) => ({
         userId: p.user_id,
-        score: userScores.get(p.user_id) || 0,
-      })), "score");
+        ...(userScores.get(p.user_id) || { score: 0, correct: 0, ms: 0 }),
+      })), "score", [{ key: "correct" }, { key: "ms", asc: true }]);
 
-      const callerScore = userScores.get(callerId) || 0;
+      const callerScore = userScores.get(callerId)?.score ?? 0;
       const rank = scoredPlayers.find((p) => p.userId === callerId)?.rank ?? null;
 
       return {

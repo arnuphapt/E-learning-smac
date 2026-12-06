@@ -1,0 +1,505 @@
+[
+  {
+    "id": "Alpaca_Baby",
+    "localGlb": null,
+    "localThumbnail": null,
+    "r2Key": "pets/Alpaca_Baby.glb",
+    "r2Existing": true
+  },
+  {
+    "id": "Cat_Doja_Wolf",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Wolf.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Wolf.webp",
+    "r2Key": "pets/Cat_Doja_Wolf.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Wolf.webp"
+  },
+  {
+    "id": "Cat_Doja_Dragon_Grey",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Dragon_Grey.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Dragon_Grey.webp",
+    "r2Key": "pets/Cat_Doja_Dragon_Grey.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Dragon_Grey.webp"
+  },
+  {
+    "id": "Penguin_Qiuqiu",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Penguin_Qiuqiu.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Penguin_Qiuqiu.webp",
+    "r2Key": "pets/Penguin_Qiuqiu.glb",
+    "r2ThumbnailKey": "pets/thumbs/Penguin_Qiuqiu.webp"
+  },
+  {
+    "id": "Hamster_FangFang",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Hamster_FangFang.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Hamster_FangFang.webp",
+    "r2Key": "pets/Hamster_FangFang.glb",
+    "r2ThumbnailKey": "pets/thumbs/Hamster_FangFang.webp"
+  },
+  {
+    "id": "Cat_Burger",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Burger.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Burger.webp",
+    "r2Key": "pets/Cat_Burger.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Burger.webp"
+  },
+  {
+    "id": "Chicken_Lettuce",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Chicken_Lettuce.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Chicken_Lettuce.webp",
+    "r2Key": "pets/Chicken_Lettuce.glb",
+    "r2ThumbnailKey": "pets/thumbs/Chicken_Lettuce.webp"
+  },
+  {
+    "id": "Capibara",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Capibara.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Capibara.webp",
+    "r2Key": "pets/Capibara.glb",
+    "r2ThumbnailKey": "pets/thumbs/Capibara.webp"
+  },
+  {
+    "id": "Cat_Doja_Capibara",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Capibara.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Capibara.webp",
+    "r2Key": "pets/Cat_Doja_Capibara.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Capibara.webp"
+  },
+  {
+    "id": "Newt_Baby",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Newt_Baby.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Newt_Baby.webp",
+    "r2Key": "pets/Newt_Baby.glb",
+    "r2ThumbnailKey": "pets/thumbs/Newt_Baby.webp"
+  },
+  {
+    "id": "Newt_Pink",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Newt_Pink.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Newt_Pink.webp",
+    "r2Key": "pets/Newt_Pink.glb",
+    "r2ThumbnailKey": "pets/thumbs/Newt_Pink.webp"
+  },
+  {
+    "id": "Newt_Dragon",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Newt_Dragon.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Newt_Dragon.webp",
+    "r2Key": "pets/Newt_Dragon.glb",
+    "r2ThumbnailKey": "pets/thumbs/Newt_Dragon.webp"
+  },
+  {
+    "id": "Chicken_Gugu",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Chicken_Gugu.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Chicken_Gugu.webp",
+    "r2Key": "pets/Chicken_Gugu.glb",
+    "r2ThumbnailKey": "pets/thumbs/Chicken_Gugu.webp"
+  },
+  {
+    "id": "Chicken_Kunkun",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Chicken_Kunkun.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Chicken_Kunkun.webp",
+    "r2Key": "pets/Chicken_Kunkun.glb",
+    "r2ThumbnailKey": "pets/thumbs/Chicken_Kunkun.webp"
+  },
+  {
+    "id": "Doodong",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Doodong.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Doodong.webp",
+    "r2Key": "pets/Doodong.glb",
+    "r2ThumbnailKey": "pets/thumbs/Doodong.webp"
+  },
+  {
+    "id": "Frog_Prince",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Frog_Prince.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Frog_Prince.webp",
+    "r2Key": "pets/Frog_Prince.glb",
+    "r2ThumbnailKey": "pets/thumbs/Frog_Prince.webp"
+  },
+  {
+    "id": "Chicken_Bomb",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Chicken_Bomb.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Chicken_Bomb.webp",
+    "r2Key": "pets/Chicken_Bomb.glb",
+    "r2ThumbnailKey": "pets/thumbs/Chicken_Bomb.webp"
+  },
+  {
+    "id": "Foxspirit_Nine",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Foxspirit_Nine.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Foxspirit_Nine.webp",
+    "r2Key": "pets/Foxspirit_Nine.glb",
+    "r2ThumbnailKey": "pets/thumbs/Foxspirit_Nine.webp"
+  },
+  {
+    "id": "Muscle_Cat",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Muscle_Cat.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Muscle_Cat.webp",
+    "r2Key": "pets/Muscle_Cat.glb",
+    "r2ThumbnailKey": "pets/thumbs/Muscle_Cat.webp"
+  },
+  {
+    "id": "FuGui",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/FuGui.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/FuGui.webp",
+    "r2Key": "pets/FuGui.glb",
+    "r2ThumbnailKey": "pets/thumbs/FuGui.webp"
+  },
+  {
+    "id": "Bird_DwarfGarlic",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Bird_DwarfGarlic.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Bird_DwarfGarlic.webp",
+    "r2Key": "pets/Bird_DwarfGarlic.glb",
+    "r2ThumbnailKey": "pets/thumbs/Bird_DwarfGarlic.webp"
+  },
+  {
+    "id": "Bird_Garlic",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Bird_Garlic.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Bird_Garlic.webp",
+    "r2Key": "pets/Bird_Garlic.glb",
+    "r2ThumbnailKey": "pets/thumbs/Bird_Garlic.webp"
+  },
+  {
+    "id": "Gerbil_Wood",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Gerbil_Wood.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Gerbil_Wood.webp",
+    "r2Key": "pets/Gerbil_Wood.glb",
+    "r2ThumbnailKey": "pets/thumbs/Gerbil_Wood.webp"
+  },
+  {
+    "id": "Cobra_Scalechime",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cobra_Scalechime.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cobra_Scalechime.webp",
+    "r2Key": "pets/Cobra_Scalechime.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cobra_Scalechime.webp"
+  },
+  {
+    "id": "Cat_Doja_Grey",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Grey.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Grey.webp",
+    "r2Key": "pets/Cat_Doja_Grey.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Grey.webp"
+  },
+  {
+    "id": "Deer_Solaris",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Deer_Solaris.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Deer_Solaris.webp",
+    "r2Key": "pets/Deer_Solaris.glb",
+    "r2ThumbnailKey": "pets/thumbs/Deer_Solaris.webp"
+  },
+  {
+    "id": "Foxspirit_Six",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Foxspirit_Six.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Foxspirit_Six.webp",
+    "r2Key": "pets/Foxspirit_Six.glb",
+    "r2ThumbnailKey": "pets/thumbs/Foxspirit_Six.webp"
+  },
+  {
+    "id": "Hehe",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Hehe.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Hehe.webp",
+    "r2Key": "pets/Hehe.glb",
+    "r2ThumbnailKey": "pets/thumbs/Hehe.webp"
+  },
+  {
+    "id": "Dog_Hot",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Dog_Hot.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Dog_Hot.webp",
+    "r2Key": "pets/Dog_Hot.glb",
+    "r2ThumbnailKey": "pets/thumbs/Dog_Hot.webp"
+  },
+  {
+    "id": "Cat_Doja_Baby",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Baby.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Baby.webp",
+    "r2Key": "pets/Cat_Doja_Baby.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Baby.webp"
+  },
+  {
+    "id": "Coffee_Dancer",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Coffee_Dancer.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Coffee_Dancer.webp",
+    "r2Key": "pets/Coffee_Dancer.glb",
+    "r2ThumbnailKey": "pets/thumbs/Coffee_Dancer.webp"
+  },
+  {
+    "id": "Ferretfish",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Ferretfish.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Ferretfish.webp",
+    "r2Key": "pets/Ferretfish.glb",
+    "r2ThumbnailKey": "pets/thumbs/Ferretfish.webp"
+  },
+  {
+    "id": "Deer_Lily",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Deer_Lily.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Deer_Lily.webp",
+    "r2Key": "pets/Deer_Lily.glb",
+    "r2ThumbnailKey": "pets/thumbs/Deer_Lily.webp"
+  },
+  {
+    "id": "Lipu",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Lipu.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Lipu.webp",
+    "r2Key": "pets/Lipu.glb",
+    "r2ThumbnailKey": "pets/thumbs/Lipu.webp"
+  },
+  {
+    "id": "Lipu_Demon",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Lipu_Demon.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Lipu_Demon.webp",
+    "r2Key": "pets/Lipu_Demon.glb",
+    "r2ThumbnailKey": "pets/thumbs/Lipu_Demon.webp"
+  },
+  {
+    "id": "Cat_Doja_RedHat",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_RedHat.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_RedHat.webp",
+    "r2Key": "pets/Cat_Doja_RedHat.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_RedHat.webp"
+  },
+  {
+    "id": "Shrimp_Dragon",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Shrimp_Dragon.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Shrimp_Dragon.webp",
+    "r2Key": "pets/Shrimp_Dragon.glb",
+    "r2ThumbnailKey": "pets/thumbs/Shrimp_Dragon.webp"
+  },
+  {
+    "id": "Wolf_Claw",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Wolf_Claw.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Wolf_Claw.webp",
+    "r2Key": "pets/Wolf_Claw.glb",
+    "r2ThumbnailKey": "pets/thumbs/Wolf_Claw.webp"
+  },
+  {
+    "id": "Werewolf_Baby",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Werewolf_Baby.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Werewolf_Baby.webp",
+    "r2Key": "pets/Werewolf_Baby.glb",
+    "r2ThumbnailKey": "pets/thumbs/Werewolf_Baby.webp"
+  },
+  {
+    "id": "Mico",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Mico.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Mico.webp",
+    "r2Key": "pets/Mico.glb",
+    "r2ThumbnailKey": "pets/thumbs/Mico.webp"
+  },
+  {
+    "id": "Tianzhong_Hehe",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Tianzhong_Hehe.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Tianzhong_Hehe.webp",
+    "r2Key": "pets/Tianzhong_Hehe.glb",
+    "r2ThumbnailKey": "pets/thumbs/Tianzhong_Hehe.webp"
+  },
+  {
+    "id": "Cow_Miemie",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cow_Miemie.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cow_Miemie.webp",
+    "r2Key": "pets/Cow_Miemie.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cow_Miemie.webp"
+  },
+  {
+    "id": "Ham_Spark",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Ham_Spark.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Ham_Spark.webp",
+    "r2Key": "pets/Ham_Spark.glb",
+    "r2ThumbnailKey": "pets/thumbs/Ham_Spark.webp"
+  },
+  {
+    "id": "Rhinoceros_Xixi",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Rhinoceros_Xixi.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Rhinoceros_Xixi.webp",
+    "r2Key": "pets/Rhinoceros_Xixi.glb",
+    "r2ThumbnailKey": "pets/thumbs/Rhinoceros_Xixi.webp"
+  },
+  {
+    "id": "Muscle_Dog",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Muscle_Dog.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Muscle_Dog.webp",
+    "r2Key": "pets/Muscle_Dog.glb",
+    "r2ThumbnailKey": "pets/thumbs/Muscle_Dog.webp"
+  },
+  {
+    "id": "Muscle_Tiger",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Muscle_Tiger.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Muscle_Tiger.webp",
+    "r2Key": "pets/Muscle_Tiger.glb",
+    "r2ThumbnailKey": "pets/thumbs/Muscle_Tiger.webp"
+  },
+  {
+    "id": "Chicken_Mushroom",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Chicken_Mushroom.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Chicken_Mushroom.webp",
+    "r2Key": "pets/Chicken_Mushroom.glb",
+    "r2ThumbnailKey": "pets/thumbs/Chicken_Mushroom.webp"
+  },
+  {
+    "id": "Panda_Tuantuan",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Panda_Tuantuan.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Panda_Tuantuan.webp",
+    "r2Key": "pets/Panda_Tuantuan.glb",
+    "r2ThumbnailKey": "pets/thumbs/Panda_Tuantuan.webp"
+  },
+  {
+    "id": "Cat_Doja",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja.webp",
+    "r2Key": "pets/Cat_Doja.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja.webp"
+  },
+  {
+    "id": "Cat_Doja_Dragon",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Dragon.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Dragon.webp",
+    "r2Key": "pets/Cat_Doja_Dragon.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Dragon.webp"
+  },
+  {
+    "id": "Dragon_Legend",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Dragon_Legend.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Dragon_Legend.webp",
+    "r2Key": "pets/Dragon_Legend.glb",
+    "r2ThumbnailKey": "pets/thumbs/Dragon_Legend.webp"
+  },
+  {
+    "id": "Dragon_Azure",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Dragon_Azure.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Dragon_Azure.webp",
+    "r2Key": "pets/Dragon_Azure.glb",
+    "r2ThumbnailKey": "pets/thumbs/Dragon_Azure.webp"
+  },
+  {
+    "id": "Deer_Rainbow",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Deer_Rainbow.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Deer_Rainbow.webp",
+    "r2Key": "pets/Deer_Rainbow.glb",
+    "r2ThumbnailKey": "pets/thumbs/Deer_Rainbow.webp"
+  },
+  {
+    "id": "Rabbit_Daikon",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Rabbit_Daikon.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Rabbit_Daikon.webp",
+    "r2Key": "pets/Rabbit_Daikon.glb",
+    "r2ThumbnailKey": "pets/thumbs/Rabbit_Daikon.webp"
+  },
+  {
+    "id": "Rhinoceros_Armor",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Rhinoceros_Armor.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Rhinoceros_Armor.webp",
+    "r2Key": "pets/Rhinoceros_Armor.glb",
+    "r2ThumbnailKey": "pets/thumbs/Rhinoceros_Armor.webp"
+  },
+  {
+    "id": "Tianzhong",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Tianzhong.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Tianzhong.webp",
+    "r2Key": "pets/Tianzhong.glb",
+    "r2ThumbnailKey": "pets/thumbs/Tianzhong.webp"
+  },
+  {
+    "id": "Hamster_Huang",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Hamster_Huang.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Hamster_Huang.webp",
+    "r2Key": "pets/Hamster_Huang.glb",
+    "r2ThumbnailKey": "pets/thumbs/Hamster_Huang.webp"
+  },
+  {
+    "id": "Groundhog_A",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Groundhog_A.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Groundhog_A.webp",
+    "r2Key": "pets/Groundhog_A.glb",
+    "r2ThumbnailKey": "pets/thumbs/Groundhog_A.webp"
+  },
+  {
+    "id": "Shrimp_Xiatou",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Shrimp_Xiatou.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Shrimp_Xiatou.webp",
+    "r2Key": "pets/Shrimp_Xiatou.glb",
+    "r2ThumbnailKey": "pets/thumbs/Shrimp_Xiatou.webp"
+  },
+  {
+    "id": "Sissi",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Sissi.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Sissi.webp",
+    "r2Key": "pets/Sissi.glb",
+    "r2ThumbnailKey": "pets/thumbs/Sissi.webp"
+  },
+  {
+    "id": "Wolf_Frostwild_3D",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Wolf_Frostwild_3D.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Wolf_Frostwild_3D.webp",
+    "r2Key": "pets/Wolf_Frostwild_3D.glb",
+    "r2ThumbnailKey": "pets/thumbs/Wolf_Frostwild_3D.webp"
+  },
+  {
+    "id": "Xiuzhen",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Xiuzhen.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Xiuzhen.webp",
+    "r2Key": "pets/Xiuzhen.glb",
+    "r2ThumbnailKey": "pets/thumbs/Xiuzhen.webp"
+  },
+  {
+    "id": "Cat_Doja_Super",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Cat_Doja_Super.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Cat_Doja_Super.webp",
+    "r2Key": "pets/Cat_Doja_Super.glb",
+    "r2ThumbnailKey": "pets/thumbs/Cat_Doja_Super.webp"
+  },
+  {
+    "id": "Tadpole_Bubble",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Tadpole_Bubble.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Tadpole_Bubble.webp",
+    "r2Key": "pets/Tadpole_Bubble.glb",
+    "r2ThumbnailKey": "pets/thumbs/Tadpole_Bubble.webp"
+  },
+  {
+    "id": "Rat_Taotao",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Rat_Taotao.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Rat_Taotao.webp",
+    "r2Key": "pets/Rat_Taotao.glb",
+    "r2ThumbnailKey": "pets/thumbs/Rat_Taotao.webp"
+  },
+  {
+    "id": "Rat_Toutou_Thief",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Rat_Toutou_Thief.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Rat_Toutou_Thief.webp",
+    "r2Key": "pets/Rat_Toutou_Thief.glb",
+    "r2ThumbnailKey": "pets/thumbs/Rat_Toutou_Thief.webp"
+  },
+  {
+    "id": "Tiki",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Tiki.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Tiki.webp",
+    "r2Key": "pets/Tiki.glb",
+    "r2ThumbnailKey": "pets/thumbs/Tiki.webp"
+  },
+  {
+    "id": "Deer_Gloria",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Deer_Gloria.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Deer_Gloria.webp",
+    "r2Key": "pets/Deer_Gloria.glb",
+    "r2ThumbnailKey": "pets/thumbs/Deer_Gloria.webp"
+  },
+  {
+    "id": "Foxspirit_Three",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Foxspirit_Three.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Foxspirit_Three.webp",
+    "r2Key": "pets/Foxspirit_Three.glb",
+    "r2ThumbnailKey": "pets/thumbs/Foxspirit_Three.webp"
+  },
+  {
+    "id": "Doodong_Wukong",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Doodong_Wukong.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Doodong_Wukong.webp",
+    "r2Key": "pets/Doodong_Wukong.glb",
+    "r2ThumbnailKey": "pets/thumbs/Doodong_Wukong.webp"
+  },
+  {
+    "id": "Tortoise_Black",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/GLB/Tortoise_Black.glb",
+    "localThumbnail": "E:/WorkSpace/_ref/Lumi-Master-Assets/Models/Thumbnails/Tortoise_Black.webp",
+    "r2Key": "pets/Tortoise_Black.glb",
+    "r2ThumbnailKey": "pets/thumbs/Tortoise_Black.webp"
+  },
+  {
+    "id": "egg",
+    "localGlb": "E:/WorkSpace/_ref/Lumi-Master-Assets/Hatching/GLB/Animated/LumiEgg_Color.glb",
+    "localThumbnail": null,
+    "r2Key": "pets/egg.glb"
+  }
+]

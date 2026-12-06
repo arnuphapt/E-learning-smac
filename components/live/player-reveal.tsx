@@ -2,31 +2,43 @@
 
 import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { CHOICE_STYLES } from "@/lib/live";
 import { cn } from "@/lib/utils";
+import { CompanionCard, QuizChoiceGrid, QuizTopBar, type QuizChoiceItem } from "./companion-card";
 import * as sound from "@/lib/live-sound";
+import type { PetMe } from "@/lib/pets";
 
 export interface PlayerRevealState {
   me?: {
+    chosen?: string | null;
     correct?: boolean;
     answered?: boolean;
     points?: number;
     totalScore?: number;
     rank?: number | null;
   };
+  question?: {
+    choices?: QuizChoiceItem[];
+    answer?: string | null;
+  } | null;
+  answer?: string | null;
   index: number;
   total: number;
   playerCount?: number;
 }
 
-export function PlayerReveal({ state }: { state: PlayerRevealState }) {
-  const { me = {}, index, total, playerCount } = state;
+export function PlayerReveal({ state, petMe = null }: { state: PlayerRevealState; petMe?: PetMe | null }) {
+  const { me = {}, question, answer, index, total, playerCount } = state;
   const isCorrect = !!me.correct;
   const hasAnswered = !!me.answered;
   const points = me.points || 0;
   const totalScore = me.totalScore || 0;
   const rank = me.rank;
+  const choices = question?.choices || [];
+  const correctId = answer ?? question?.answer ?? null;
+  const correctIdx = correctId ? choices.findIndex((c) => c.id === correctId) : -1;
+  const answerLetter =
+    correctIdx >= 0 ? (CHOICE_STYLES[correctIdx]?.label ?? ["ก", "ข", "ค", "ง"][correctIdx] ?? "") : "";
 
   const playedIndexRef = useRef<number | null>(null);
 
@@ -42,73 +54,63 @@ export function PlayerReveal({ state }: { state: PlayerRevealState }) {
     }
   }, [index, isCorrect]);
 
+  const scoreSummary = `คะแนนรวม ${totalScore.toLocaleString()}${
+    rank ? ` · อันดับที่ ${rank}${playerCount ? ` จาก ${playerCount} คน` : ""}` : ""
+  }`;
+
   return (
-    <div className="mx-auto flex h-full w-full max-w-lg flex-1 flex-col justify-between py-2 sm:py-4">
-      <div className="flex items-center justify-between px-2 pb-3">
-        <span className="text-sm font-semibold text-muted-foreground">
-          ผลลัพธ์ข้อที่ {index + 1} จาก {total}
-        </span>
-        <Badge variant="secondary">เฉลยแล้ว</Badge>
-      </div>
-      <Separator />
+    <div className="mx-auto flex h-full w-full max-w-lg flex-1 flex-col justify-between gap-2.5 py-1 sm:gap-3 sm:py-2">
+      <QuizTopBar
+        index={index}
+        total={total}
+        score={totalScore}
+        rightSlot={
+          <Badge variant="secondary" className="rounded-full px-3 py-1 text-xs font-semibold">
+            เฉลยแล้ว
+          </Badge>
+        }
+      />
 
-      <div className="my-auto py-4">
-        <Card
-          className={cn(
-            "gap-0 border-2 p-6 text-center shadow-md sm:p-8",
-            isCorrect && "border-success/40 bg-success-soft text-success",
-            !isCorrect && hasAnswered && "border-destructive/40 bg-destructive/10 text-destructive",
-            !isCorrect && !hasAnswered && "text-muted-foreground",
-          )}
-        >
-          <div
-            className={cn(
-              "mx-auto mb-4 flex size-16 items-center justify-center rounded-full text-3xl shadow-sm sm:size-20 sm:text-4xl",
-              isCorrect && "bg-success text-white ring-4 ring-success/20",
-              !isCorrect && hasAnswered && "bg-destructive text-white ring-4 ring-destructive/20",
-              !isCorrect && !hasAnswered && "border bg-muted text-muted-foreground",
-            )}
-            aria-hidden
-          >
-            {isCorrect ? "✓" : hasAnswered ? "✕" : "—"}
-          </div>
+      <CompanionCard
+        phase={isCorrect ? "correct" : "wrong"}
+        score={totalScore}
+        gain={isCorrect ? points : 0}
+        petMe={petMe}
+      />
 
-          <h2 className="mb-1 text-2xl font-black sm:text-3xl">
-            {isCorrect ? "ถูกต้อง!" : hasAnswered ? "ตอบผิด" : "ไม่ได้ส่งคำตอบ"}
-          </h2>
-
-          <div
-            className={cn(
-              "mx-auto mt-2 w-fit rounded-full border bg-card px-4 py-1.5 font-mono text-base font-bold shadow-xs sm:text-lg",
-              isCorrect && "border-success/30 text-success",
-              !isCorrect && hasAnswered && "border-destructive/30 text-destructive",
-              !isCorrect && !hasAnswered && "text-muted-foreground",
-            )}
-          >
-            +{points.toLocaleString()} คะแนน
-          </div>
-        </Card>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
-          <Card className="gap-0 p-4 text-center">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">คะแนนรวม</span>
-            <span className="font-mono text-2xl font-black text-primary tabular-nums sm:text-3xl">
-              {totalScore.toLocaleString()}
-            </span>
-          </Card>
-
-          <Card className="gap-0 p-4 text-center">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">อันดับปัจจุบัน</span>
-            <span className="font-mono text-2xl font-black text-foreground tabular-nums sm:text-3xl">
-              {rank ? `ที่ ${rank}` : "—"}
-            </span>
-            {playerCount ? <span className="mt-0.5 block text-xs text-muted-foreground">จาก {playerCount} คน</span> : null}
-          </Card>
+      <div
+        className={cn(
+          "mv-pop rounded-[18px] border px-3 py-2 text-center",
+          isCorrect
+            ? "border-success/30 bg-success-soft text-success"
+            : "border-destructive/30 bg-destructive/10 text-destructive",
+        )}
+      >
+        <div className="text-base font-bold">
+          {isCorrect
+            ? `ถูกต้อง +${points.toLocaleString()} แต้ม`
+            : answerLetter
+              ? `ยังไม่ถูก คำตอบคือ ${answerLetter}`
+              : hasAnswered
+                ? "ยังไม่ถูก"
+                : "ไม่ได้ส่งคำตอบ"}
         </div>
+        <p className="mt-0.5 text-xs">
+          {isCorrect ? scoreSummary : `ไม่เสียแต้ม ลองข้อต่อไปได้เลย · ${scoreSummary}`}
+        </p>
       </div>
 
-      <Separator />
-      <p className="py-2 text-center text-xs text-muted-foreground motion-safe:animate-pulse">
+      {choices.length > 0 && (
+        <QuizChoiceGrid
+          choices={choices}
+          selectedId={me.chosen ?? null}
+          correctId={correctId}
+          revealed
+          disabled
+        />
+      )}
+
+      <p className="py-1 text-center text-xs text-muted-foreground motion-safe:animate-pulse">
         รอผู้สอนเปิดตารางคะแนนหรือข้อถัดไป…
       </p>
     </div>

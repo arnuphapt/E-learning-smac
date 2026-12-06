@@ -1,6 +1,6 @@
 import {
   Award, BarChart3, Bell, BookOpen, Bot, CalendarDays, ClipboardList, FileCheck, Folder, GraduationCap,
-  LayoutGrid, Layers, Library, ListChecks, Radio, ShieldCheck, Sparkles, Target, UserCog, Users,
+  LayoutGrid, Layers, Library, ListChecks, PawPrint, Radio, ShieldCheck, Sparkles, Target, UserCog, Users,
 } from "lucide-react"
 import { PERMISSIONS } from "../rbac.ts"
 import type { NavConfig } from "./types.ts"
@@ -112,6 +112,7 @@ export const instructorNav: NavConfig = {
         { title: "จัดการสิทธิ์", href: "/i/master/roles", icon: ShieldCheck, permission: PERMISSIONS.USERS_MANAGE },
         { title: "ประกาศ", href: "/i/master/broadcasts", icon: Bell, permission: PERMISSIONS.BROADCASTS_MANAGE },
         { title: "กำหนด Persona AI", href: "/i/master/ai-persona", icon: Bot, permission: PERMISSIONS.MASTER_MANAGE },
+        { title: "สารบัญสัตว์", href: "/i/master/pets", icon: PawPrint, permission: PERMISSIONS.MASTER_MANAGE },
       ],
     },
   ],

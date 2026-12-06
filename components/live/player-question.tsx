@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { CHOICE_STYLES } from "@/lib/live";
-import { CheckIcon, CircleCheckIcon, MonitorIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { MonitorIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ChoiceIcon } from "./choice-icon";
-import { answerTheme } from "./answer-palette";
+import { CompanionCard, QuizChoiceGrid, QuizTopBar } from "./companion-card";
 import * as sound from "@/lib/live-sound";
+import type { PetMe } from "@/lib/pets";
 
 interface LiveChoice {
   id: string;
@@ -32,14 +30,18 @@ export interface PlayerQuestionState {
 export function PlayerQuestion({
   state,
   sessionId,
+  score = 0,
+  petMe = null,
   onRefresh,
 }: {
   state: PlayerQuestionState;
   sessionId: string;
+  score?: number;
+  petMe?: PetMe | null;
   onRefresh?: () => void;
 }) {
   const { question, index, total, deadline, now, me } = state;
-  const choices = question?.choices || [];
+  const choices = useMemo(() => question?.choices || [], [question?.choices]);
 
   const [submitting, setSubmitting] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(me?.chosen || null);
@@ -166,49 +168,57 @@ export function PlayerQuestion({
 
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-lg flex-1 flex-col justify-between py-2 sm:py-4">
-      <div className="flex items-center justify-between border-b px-2 pb-3">
-        <span className="text-sm font-semibold text-muted-foreground">
-          ข้อที่ {index + 1} จาก {total}
-        </span>
-
-        <div className="flex items-center gap-2 rounded-full border bg-card px-3 py-1 shadow-xs">
-          <span className="text-xs text-muted-foreground">เหลือเวลา</span>
-          <span
-            className={cn(
-              "font-mono text-base font-bold tabular-nums",
-              remainingSec <= 5 ? "text-destructive motion-safe:animate-pulse" : "text-primary",
-            )}
-          >
-            {remainingSec}s
+    <div className="mx-auto flex h-full w-full max-w-lg flex-1 flex-col justify-between gap-2.5 py-1 sm:gap-3 sm:py-2">
+      <QuizTopBar
+        index={index}
+        total={total}
+        score={score}
+        rightSlot={
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
+            <span className="text-xs text-muted-foreground">เหลือเวลา</span>
+            <span
+              className={cn(
+                "font-mono text-base font-bold tabular-nums",
+                !hasAnswered && remainingSec <= 5
+                  ? "text-destructive motion-safe:animate-pulse"
+                  : "text-primary",
+              )}
+            >
+              {hasAnswered ? "—" : `${remainingSec}s`}
+            </span>
           </span>
-        </div>
-      </div>
+        }
+      />
+
+      <CompanionCard phase={hasAnswered ? "answered" : "asking"} score={score} petMe={petMe} />
 
       {hasAnswered ? (
-        <div className="my-2 rounded-2xl border border-primary/20 bg-primary-soft p-3 text-center shadow-xs motion-safe:animate-in motion-safe:fade-in sm:p-4">
-          <div className="mb-1 inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
-            <CheckIcon className="size-5" aria-hidden />
+        <div className="mv-pop rounded-[18px] border border-primary/25 bg-primary-soft px-3 py-2 text-center">
+          <div className="text-[15px] font-bold text-foreground">
+            {statusMessage || "ส่งคำตอบแล้ว รอเฉลย"}
           </div>
-          <div className="text-base font-bold text-foreground sm:text-lg">{statusMessage || "ส่งคำตอบแล้ว รอเฉลย"}</div>
-          <p className="mt-0.5 text-xs text-muted-foreground">คำตอบถูกบันทึกที่ระบบแล้ว รอผู้สอนเปิดเฉลยบนหน้าจอ</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            คำตอบถูกบันทึกแล้ว รอผู้สอนเปิดเฉลยบนจอ
+          </p>
         </div>
       ) : (
-        <div className="my-2 text-center">
+        <div className="flex flex-col gap-0.5 text-center">
           {statusMessage && (
             <div
               role="alert"
-              className="mb-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm font-semibold text-destructive motion-safe:animate-in motion-safe:fade-in"
+              className="mb-1.5 rounded-xl border border-destructive/20 bg-destructive/10 p-2.5 text-sm font-semibold text-destructive motion-safe:animate-in motion-safe:fade-in"
             >
               <div>{statusMessage}</div>
-              <p className="mt-0.5 text-xs font-normal opacity-90">แตะเลือกคำตอบอีกครั้งเพื่อลองใหม่</p>
+              <p className="mt-0.5 text-xs font-normal opacity-90">
+                แตะเลือกคำตอบอีกครั้งเพื่อลองใหม่
+              </p>
             </div>
           )}
-          <div className="mb-0.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-primary sm:text-sm">
-            <MonitorIcon className="size-4" aria-hidden />
+          <div className="inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold text-primary">
+            <MonitorIcon className="size-4" aria-hidden="true" />
             <span>ดูคำถามบนจอผู้สอน</span>
           </div>
-          <p className="text-xs font-medium text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             แตะเลือกคำตอบด้านล่าง
             {/* Keyboard hint only on devices with a fine pointer (hidden on touch) */}
             <span className="hidden [@media(pointer:fine)]:inline"> หรือกด 1-4 บนคีย์บอร์ด</span>
@@ -216,56 +226,12 @@ export function PlayerQuestion({
         </div>
       )}
 
-      {/* Capped tile height so 4 choices fit on 390x844 without scrolling */}
-      <div
-        className={cn(
-          "my-2 grid flex-1 content-center gap-2.5 sm:gap-3",
-          choices.length <= 2 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2",
-        )}
-      >
-        {choices.map((choice, i) => {
-          const style = CHOICE_STYLES[i] || CHOICE_STYLES[0];
-          const theme = answerTheme(i);
-          const isSelected = selectedChoice === choice.id;
-          const isDisabled = hasAnswered || submitting;
-
-          return (
-            <Button
-              key={choice.id || i}
-              type="button"
-              variant="link"
-              disabled={isDisabled}
-              onClick={() => handleSelectChoice(choice.id)}
-              className={cn(
-                "relative h-auto min-h-14 justify-start gap-3 rounded-2xl border-2 p-3 text-left whitespace-normal no-underline shadow-sm hover:no-underline active:scale-[0.98] sm:p-4",
-                choices.length > 2 ? "max-h-20 sm:max-h-28" : "max-h-30 sm:max-h-36",
-                isSelected
-                  ? cn(theme.tile, "opacity-100 shadow-md ring-4 ring-primary disabled:opacity-100")
-                  : isDisabled
-                    ? "border-border bg-muted/70 text-muted-foreground disabled:opacity-60"
-                    : cn(theme.tile, "hover:brightness-105"),
-              )}
-            >
-              <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs", theme.icon)}>
-                <ChoiceIcon shape={style.shape} className="size-5" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <span className={cn("mb-0.5 block text-[11px] font-bold tracking-wider uppercase", theme.label)}>
-                  {style.label} · {style.name}
-                </span>
-                <div className="line-clamp-2 text-sm leading-tight font-bold break-words sm:text-base">{choice.text}</div>
-              </div>
-
-              {isSelected && (
-                <div className={cn("flex size-6 shrink-0 items-center justify-center rounded-full shadow-xs", theme.check)}>
-                  <CircleCheckIcon className="size-4" aria-hidden />
-                </div>
-              )}
-            </Button>
-          );
-        })}
-      </div>
+      <QuizChoiceGrid
+        choices={choices}
+        selectedId={selectedChoice}
+        disabled={hasAnswered || submitting}
+        onSelect={handleSelectChoice}
+      />
     </div>
   );
 }
