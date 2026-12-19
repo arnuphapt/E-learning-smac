@@ -182,9 +182,9 @@ function ScoresContent() {
         title={`รายงานคะแนนนักศึกษา: ${lesson.title}`}
         actions={
           <>
-            <Button variant="outline" onClick={() => router.push("/i/lesson/" + lesson.id)}>
+            <Button variant="outline" onClick={() => router.push("/i/course/" + course.id)}>
               <ArrowLeftIcon />
-              กลับสู่บทเรียน
+              กลับไปหน้ารายวิชา
             </Button>
             <Button
               onClick={() => {

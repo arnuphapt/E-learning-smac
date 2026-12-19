@@ -1,7 +1,8 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ClipboardListIcon, FileTextIcon, GripVerticalIcon, PencilIcon, PlusIcon, Trash2Icon, VideoIcon } from "lucide-react"
+import Link from "next/link"
+import { ChartColumnIcon, ClipboardListIcon, FileTextIcon, GripVerticalIcon, PencilIcon, PlusIcon, Trash2Icon, VideoIcon } from "lucide-react"
 import { ToneBadge } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -103,6 +104,12 @@ export function LessonReorderList({
               >
                 <PencilIcon />
                 จัดการ
+              </Button>
+              <Button variant="outline" size="sm" asChild onClick={(e) => e.stopPropagation()}>
+                <Link href={`/i/lesson/${l.id}/scores`}>
+                  <ChartColumnIcon />
+                  คะแนน
+                </Link>
               </Button>
               <Button
                 variant="ghost"

@@ -46,11 +46,10 @@ test("create a tutor set, add a lesson, lock it, add a bank question with a topi
   expect(lessons).toHaveLength(1);
   const lessonId = lessons[0].id;
 
-  // ---- the course pages hand a tutor set / lesson over to the workspace ----
+  // ---- the course page hands a tutor set over to the workspace, and ?lesson= selects the lesson ----
   await page.goto("/i/course/" + courseId);
   await page.waitForURL(new RegExp(`/i/tutor/${courseId}$`));
-  await page.goto("/i/lesson/" + lessonId);
-  await page.waitForURL(`**/i/tutor/${courseId}?lesson=${lessonId}`);
+  await page.goto(`/i/tutor/${courseId}?lesson=${lessonId}`);
 
   // ---- draw count: the panel warns when the bank is short, then saves ----
   await page.getByLabel("ใช้ทั้งคลัง").uncheck();

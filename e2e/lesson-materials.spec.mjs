@@ -61,9 +61,9 @@ async function setup(page, baseURL) {
     }
     if (table === "lessons") {
       if (body) Object.assign(lesson, body)
-      return respond(lesson)
+      return respond(req.headers()["accept"]?.includes("vnd.pgrst.object") ? lesson : [lesson])
     }
-    if (table === "courses_all") return respond({ id: lesson.course_id, title: "รายวิชาทดสอบ", code: "TEST", kind: "course" })
+    if (table === "courses" || table === "courses_all") return respond({ id: lesson.course_id, title: "รายวิชาทดสอบ", code: "TEST", kind: "course", status: "active" })
     return respond(({ questions, assignments, rubrics })[table] ?? [])
   })
   return { copies, templates, questions, lesson }
@@ -106,21 +106,22 @@ test("create worksheet master with instructions and rubric", async ({ page, base
 
 test("lesson can select independent pre/post and worksheet copies", async ({ page, baseURL }) => {
   const state = await setup(page, baseURL)
-  await page.goto("/i/lesson/material-lesson")
-  await page.getByRole("tab", { name: "ข้อสอบ Pre/Post", exact: true }).click()
+  await page.goto("/i/course/material-course")
+  await page.getByRole("button", { name: "จัดการ", exact: true }).click()
+  await page.getByRole("tab", { name: /^แบบทดสอบ/ }).click()
   const visiblePicker = () => page.getByRole("button", { name: "เลือกจากคลัง", exact: true }).filter({ visible: true })
   await visiblePicker().click()
   await page.getByRole("button", { name: "เลือก", exact: true }).click()
   await page.getByRole("button", { name: "คัดลอกมาใช้ในบทเรียน", exact: true }).click()
   await expect(page.getByText("โจทย์จาก Master", { exact: true })).toBeVisible()
   await expect(visiblePicker()).toBeDisabled()
-  await page.getByRole("tab", { name: "Post-test", exact: true }).click()
+  await page.getByRole("radio", { name: /^Post-test/ }).click()
   await expect(visiblePicker()).toBeEnabled()
   await visiblePicker().click()
   await page.getByRole("button", { name: "เลือก", exact: true }).click()
   await page.getByRole("button", { name: "คัดลอกมาใช้ในบทเรียน", exact: true }).click()
   await expect(visiblePicker()).toBeDisabled()
-  await page.getByRole("tab", { name: "ใบงาน + Rubric", exact: true }).click()
+  await page.getByRole("tab", { name: /^ใบงาน/ }).click()
   await visiblePicker().click()
   await page.getByRole("button", { name: "เลือก", exact: true }).click()
   await page.getByLabel(/^กำหนดส่งใบงาน/).fill("2026-12-15")

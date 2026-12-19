@@ -240,10 +240,10 @@ export default function TutorBank() {
         <EmptyState
           icon={<TriangleAlertIcon />}
           title="บทนี้ไม่ได้อยู่ในชุดติว"
-          description="คลังข้อสอบใช้ได้เฉพาะบทของชุดติว ข้อสอบ Pre/Post ของรายวิชาจัดการที่หน้าแก้ไขบทเรียน"
+          description="คลังข้อสอบใช้ได้เฉพาะบทของชุดติว ข้อสอบ Pre/Post ของรายวิชาจัดการได้ที่หน้ารายวิชา"
           action={
-            <Button variant="outline" onClick={() => nav("/i/lesson/" + lesson.id)}>
-              ไปหน้าแก้ไขบทเรียน
+            <Button variant="outline" onClick={() => nav("/i/course/" + course.id)}>
+              กลับไปหน้ารายวิชา
             </Button>
           }
         />

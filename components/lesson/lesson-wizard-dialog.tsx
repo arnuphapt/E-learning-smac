@@ -209,7 +209,7 @@ export function LessonWizardDialog({
         </DialogHeader>
 
         {lesson && tabs.length > 1 && (
-          <div className="shrink-0 overflow-x-auto border-b border-border/80 bg-muted/30 px-6">
+          <div className="shrink-0 overflow-x-auto overflow-y-hidden border-b border-border/80 bg-muted/30 px-6">
             <Tabs value={activeTab} onValueChange={(v) => void handleTabChange(v)}>
               <TabsList variant="line" className="h-11 gap-2 p-0">
                 {tabs.map((t) => (

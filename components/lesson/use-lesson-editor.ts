@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
 import { supabase } from "@/lib/supabase"
@@ -46,17 +45,11 @@ const TEST_DEFAULTS = {
 
 export function useLessonEditor({
   lessonId,
-  queryCourseId,
-  redirectOnTutor = false,
   onChanged,
 }: {
   lessonId?: string | null
-  queryCourseId?: string | null
-  /** Page mode redirects tutor lessons to /i/tutor/[id] and handles lessonId === "new". */
-  redirectOnTutor?: boolean
   onChanged?: () => void
 }) {
-  const router = useRouter()
   const confirm = useConfirm()
   const { status } = useSession()
 
@@ -81,51 +74,6 @@ export function useLessonEditor({
 
     let cancelled = false
     const load = async () => {
-      if (lessonId === "new" && redirectOnTutor) {
-        if (!queryCourseId) {
-          if (!cancelled) setLoading(false)
-          return
-        }
-        // a tutor set gets its lessons from the tutor workspace
-        const { data: target } = await supabase.from("courses_all").select("kind").eq("id", queryCourseId).maybeSingle()
-        if (target?.kind === "tutor") {
-          router.replace("/i/tutor/" + queryCourseId)
-          return
-        }
-        const { data: existingLessons } = await supabase.from("lessons").select("id").eq("course_id", queryCourseId)
-        const newId = "l_" + Date.now()
-        const { error } = await supabase.from("lessons").insert([
-          {
-            id: newId,
-            course_id: queryCourseId,
-            title: "บทเรียนใหม่",
-            description: "",
-            duration: "",
-            status: "draft",
-            index: existingLessons ? existingLessons.length + 1 : 1,
-            video: false,
-            pretest: TEST_DEFAULTS,
-            posttest: TEST_DEFAULTS,
-            assignment: null,
-            watch_limit: false,
-            allow_download: true,
-            allow_ai: true,
-            has_docs: true,
-            has_pretest: true,
-            has_posttest: true,
-            has_assignment: true,
-          },
-        ])
-        if (cancelled) return
-        if (error) {
-          toast.error("เกิดข้อผิดพลาดในการสร้างบทเรียน: " + error.message)
-          setLoading(false)
-        } else {
-          router.replace(`/i/lesson/${newId}`)
-        }
-        return
-      }
-
       const { data: lData } = await supabase.from("lessons").select("*").eq("id", lessonId).single()
       if (cancelled) return
       if (!lData) {
@@ -136,11 +84,6 @@ export function useLessonEditor({
       // courses_all, not the `courses` view: the view hides tutor sets (course would be empty -> broken links).
       const { data: cData } = lData.course_id ? await supabase.from("courses_all").select("*").eq("id", lData.course_id).single() : { data: null }
       if (cancelled) return
-      // tutor lessons are edited in the tutor workspace, never in the course lesson editor
-      if (redirectOnTutor && cData?.kind === "tutor") {
-        router.replace("/i/tutor/" + cData.id + "?lesson=" + lessonId)
-        return
-      }
 
       const [qRes, aRes, rRes] = await Promise.all([
         supabase.from("questions").select("*").eq("lesson_id", lessonId).order("no", { ascending: true }),
@@ -159,7 +102,7 @@ export function useLessonEditor({
     return () => {
       cancelled = true
     }
-  }, [lessonId, queryCourseId, redirectOnTutor, status, reloadKey, router])
+  }, [lessonId, status, reloadKey])
 
   const patchLesson = useCallback((fields: Partial<LessonRow>) => {
     setLesson((prev) => (prev ? ({ ...prev, ...fields } as LessonRow) : prev))
