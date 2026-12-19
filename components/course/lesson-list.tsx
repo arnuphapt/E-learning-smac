@@ -1,6 +1,7 @@
 "use client"
 
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import Link from "next/link"
+import { ChartColumnIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { ToneBadge } from "@/components/common/status-badge"
 import { Button } from "@/components/ui/button"
 import type { CourseLessonSummary, EnrichedCourse } from "./types"
@@ -45,6 +46,12 @@ export function CourseLessonList({
                 <Button variant="outline" size="sm" onClick={() => onEditLesson(l.id)}>
                   <PencilIcon />
                   จัดการ
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/i/lesson/${l.id}/scores`}>
+                    <ChartColumnIcon />
+                    คะแนน
+                  </Link>
                 </Button>
                 <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label={`ลบบทเรียน ${l.title}`} onClick={() => onDeleteLesson(l)}>
                   <Trash2Icon />
