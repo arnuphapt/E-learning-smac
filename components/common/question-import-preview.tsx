@@ -1,25 +1,39 @@
+import type { ReactNode } from "react"
 import { CircleCheckIcon, CircleIcon } from "lucide-react"
-import type { ImportedQuestionRow } from "@/lib/tutor-import"
-import { ToneBadge } from "@/components/common/status-badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
-/** Parsed Excel rows with a tick per row; `failed` holds the reason of rows the last import attempt rejected. */
-export function ImportPreview({
+/** One parsed multiple-choice row of an Excel import: the sheet row number, the question, its choices and the answer's id. */
+export interface ImportPreviewRow {
+  row: number
+  text: string
+  choices: readonly { id: string; text: string }[]
+  answer: string
+}
+
+/**
+ * Parsed Excel rows with a tick per row; `failed` holds the reason of rows the last import attempt rejected.
+ * `aside` renders the right-hand column of a row (hidden on small screens) under the `asideLabel` header.
+ */
+export function ImportPreview<T extends ImportPreviewRow>({
   rows,
   picked,
   failed,
   busy,
   onToggle,
   onToggleAll,
+  asideLabel,
+  aside,
 }: {
-  rows: readonly ImportedQuestionRow[]
+  rows: readonly T[]
   picked: ReadonlySet<number>
   failed: Record<number, string>
   busy: boolean
   onToggle: (row: number) => void
   onToggleAll: () => void
+  asideLabel?: string
+  aside?: (row: T) => ReactNode
 }) {
   const allOn = rows.length > 0 && rows.every((q) => picked.has(q.row))
   return (
@@ -28,7 +42,7 @@ export function ImportPreview({
         <Checkbox checked={allOn} onCheckedChange={onToggleAll} disabled={busy} aria-label="เลือกทุกข้อ" />
         <span className="w-10">แถว</span>
         <span className="flex-1">โจทย์ / ตัวเลือก</span>
-        <span className="hidden w-32 sm:block">หัวข้อ</span>
+        {aside && <span className="hidden w-32 sm:block">{asideLabel}</span>}
       </div>
       <div className="modal-scroll max-h-96 overflow-y-auto">
         {rows.map((q) => (
@@ -52,7 +66,7 @@ export function ImportPreview({
               </div>
               {failed[q.row] && <div className="mt-1 text-xs font-semibold text-destructive">นำเข้าไม่สำเร็จ: {failed[q.row]}</div>}
             </div>
-            <div className="hidden w-32 sm:block">{q.topicName ? <ToneBadge tone="primary">{q.topicName}</ToneBadge> : <ToneBadge tone="muted">ไม่มีหัวข้อ</ToneBadge>}</div>
+            {aside && <div className="hidden w-32 sm:block">{aside(q)}</div>}
           </Label>
         ))}
       </div>

@@ -23,7 +23,7 @@ import { ResultsOverview } from "./results-overview"
 import { studentResultColumns } from "./results-student-columns"
 import { StudentRounds } from "./student-rounds"
 import { TopicBars } from "./topic-bars"
-import { loadXlsx } from "./xlsx"
+import { loadXlsx } from "@/components/common/xlsx"
 
 interface TutorResultsLesson {
   id: string
