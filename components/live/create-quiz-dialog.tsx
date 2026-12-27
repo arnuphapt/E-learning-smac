@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckIcon, ClockIcon, Loader2Icon, PlusIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, ClockIcon, FileSpreadsheetIcon, Loader2Icon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   POINTS_DEFAULT,
@@ -40,6 +40,13 @@ import {
   type QuestionDraft,
   type QuizQuestion,
 } from "@/components/live/quiz-question-editor";
+import { QuizImport } from "@/components/live/quiz-import";
+import type { ImportedQuizQuestionRow } from "@/lib/live-quiz-import";
+
+// The create dialog opens with one blank question; an Excel import replaces it instead of leaving it empty at the top.
+function isBlankDraft(q: QuizQuestionDraftItem): boolean {
+  return !q.text.trim() && q.choices.every((c) => !c.text.trim()) && !q.answer;
+}
 
 /** Modal for creating or editing a live quiz together with its questions; mount only while open. */
 export function QuizDialog({
@@ -62,6 +69,7 @@ export function QuizDialog({
   const [questions, setQuestions] = useState<QuizQuestionDraftItem[]>(() => (isEdit ? [] : [emptyDraftQuestion(1)]));
   const [initialIds, setInitialIds] = useState<Set<string>>(() => new Set());
   const [dirty, setDirty] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const [defaultTimeLimit, setDefaultTimeLimit] = useState<number>(20);
   const [defaultPointsInput, setDefaultPointsInput] = useState<string>(String(POINTS_DEFAULT));
@@ -175,6 +183,25 @@ export function QuizDialog({
         points: isValidPoints(defaultPointsInput) ? Number(defaultPointsInput) : POINTS_DEFAULT,
       }),
     ]);
+  };
+
+  // Imported rows become draft questions at the end of the list; nothing is saved until the dialog's save button.
+  const handleImport = async (items: ImportedQuizQuestionRow[]) => {
+    setDirty(true);
+    setQuestions((prev) => {
+      const kept = prev.length === 1 && isBlankDraft(prev[0]) ? [] : prev;
+      const added = items.map((item, i) => ({
+        ...emptyDraftQuestion(kept.length + i + 1),
+        text: item.text,
+        choices: item.choices.map((c) => ({ ...c })),
+        answer: item.answer,
+        time_limit_sec: item.time_limit_sec,
+        points: item.points,
+      }));
+      return [...kept, ...added].map((q, idx) => ({ ...q, no: idx + 1 }));
+    });
+    toast.success(`เพิ่มคำถาม ${items.length} ข้อจาก Excel แล้ว กด${isEdit ? "บันทึกการแก้ไข" : "สร้างชุดควิซ"}เพื่อบันทึก`);
+    return { imported: items.length, failed: [] };
   };
 
   const handleDeleteQuestion = async (target: QuizQuestion) => {
@@ -300,19 +327,31 @@ export function QuizDialog({
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-sm font-semibold">รายการคำถาม ({questions.length} ข้อ)</div>
-                  <Button type="button" size="sm" variant="outline" onClick={handleAddQuestion} disabled={loading}>
-                    <PlusIcon />
-                    เพิ่มคำถาม
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => setImporting(true)} disabled={loading}>
+                      <FileSpreadsheetIcon />
+                      นำเข้าจาก Excel
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" onClick={handleAddQuestion} disabled={loading}>
+                      <PlusIcon />
+                      เพิ่มคำถาม
+                    </Button>
+                  </div>
                 </div>
 
                 {questions.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-6 text-center">
                     <p className="text-sm text-muted-foreground">ต้องมีคำถามอย่างน้อย 1 ข้อในชุดควิซ</p>
-                    <Button type="button" variant="outline" size="sm" onClick={handleAddQuestion} disabled={loading}>
-                      <PlusIcon />
-                      เพิ่มคำถามข้อแรก
-                    </Button>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => setImporting(true)} disabled={loading}>
+                        <FileSpreadsheetIcon />
+                        นำเข้าจาก Excel
+                      </Button>
+                      <Button type="button" variant="outline" size="sm" onClick={handleAddQuestion} disabled={loading}>
+                        <PlusIcon />
+                        เพิ่มคำถามข้อแรก
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <div className="grid gap-4">
@@ -364,6 +403,14 @@ export function QuizDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+      {importing && (
+        <QuizImport
+          defaultTimeLimit={defaultTimeLimit}
+          defaultPoints={isValidPoints(defaultPointsInput) ? Number(defaultPointsInput) : POINTS_DEFAULT}
+          onClose={() => setImporting(false)}
+          onImport={handleImport}
+        />
+      )}
     </Dialog>
   );
 }

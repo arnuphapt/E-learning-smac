@@ -4,16 +4,16 @@ import { normalizeTopic } from "./tutor-bank.ts";
 import { uniqueChoiceId } from "./questions.ts";
 
 export const MAX_IMPORT_ROWS = 500;
-const LABELS = ["ก", "ข", "ค", "ง", "จ"] as const;
+export const LABELS = ["ก", "ข", "ค", "ง", "จ"] as const;
 export const TEMPLATE_HEADERS: string[] = ["โจทย์", ...LABELS.map((l) => "ตัวเลือก " + l), "เฉลย", "คำอธิบาย", "หัวข้อ"];
 export const TEMPLATE_EXAMPLES: string[][] = [
   ["ข้อใดคือสัญญาณชีพ", "ชีพจร", "สีผม", "", "", "", "ก", "ชีพจรเป็นหนึ่งในสัญญาณชีพ", "สัญญาณชีพ"],
   ["ค่าปกติของอุณหภูมิร่างกายคือข้อใด", "30 องศา", "37 องศา", "45 องศา", "", "", "ข", "", "สัญญาณชีพ"],
 ];
 
-const cell = (v: unknown): string => String(v ?? "").trim();
+export const cell = (v: unknown): string => String(v ?? "").trim();
 // header match ignores case, whitespace and punctuation: "ตัวเลือก  ก", "ตัวเลือก(ก)", "ตัวเลือกก" are the same
-const key = (v: unknown): string => cell(v).toLowerCase().replace(/[\s().:_-]+/g, "");
+export const key = (v: unknown): string => cell(v).toLowerCase().replace(/[\s().:_-]+/g, "");
 
 const COLS: Record<string, string[]> = {
   text: ["โจทย์", "โจทย์คำถาม", "คำถาม"],
@@ -24,7 +24,7 @@ const COLS: Record<string, string[]> = {
 LABELS.forEach((l, i) => { COLS["c" + i] = ["ตัวเลือก" + l, "ตัวเลือก" + "abcde"[i]]; });
 
 // "ก" / "A" / "a." / 1 -> 0..4, else -1
-function answerIndex(raw: unknown): number {
+export function answerIndex(raw: unknown): number {
   const s = key(raw);
   const i = (LABELS as readonly string[]).indexOf(s);
   if (i >= 0) return i;
