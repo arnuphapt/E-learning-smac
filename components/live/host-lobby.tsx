@@ -199,7 +199,7 @@ export function HostLobby({
                       members.map((member, mIdx) => (
                         <div
                           key={member.userId || `${team.id}_${mIdx}`}
-                          className="flex items-center justify-between gap-2 rounded-lg border bg-muted p-2.5"
+                          className="flex flex-col gap-1.5 rounded-lg border bg-muted p-2.5 text-left"
                         >
                           <span className="truncate text-xs font-medium text-foreground sm:text-sm" title={member.name}>
                             {member.name}
@@ -211,7 +211,7 @@ export function HostLobby({
                               disabled={movingPlayerId === member.userId}
                               onValueChange={(teamId) => onMoveTeam(member.userId!, teamId)}
                             >
-                              <SelectTrigger size="sm" className="min-w-36 shrink-0 bg-card" aria-label={`ย้ายทีมสำหรับ ${member.name}`}>
+                              <SelectTrigger size="sm" className="w-full bg-card" aria-label={`ย้ายทีมสำหรับ ${member.name}`}>
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

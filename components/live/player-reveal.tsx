@@ -43,6 +43,7 @@ export function PlayerReveal({
   const points = me.points || 0;
   const totalScore = me.totalScore || 0;
   const rank = me.rank;
+  const unit = guest ? "คะแนน" : "แต้ม"; // แต้ม goes to the pet wallet, which guests do not have
   const choices = question?.choices || [];
   const correctId = answer ?? question?.answer ?? null;
   const correctIdx = correctId ? choices.findIndex((c) => c.id === correctId) : -1;
@@ -99,7 +100,7 @@ export function PlayerReveal({
       >
         <div className="text-base font-bold">
           {isCorrect
-            ? `ถูกต้อง +${points.toLocaleString()} แต้ม`
+            ? `ถูกต้อง +${points.toLocaleString()} ${unit}`
             : answerLetter
               ? `ยังไม่ถูก คำตอบคือ ${answerLetter}`
               : hasAnswered
@@ -107,7 +108,7 @@ export function PlayerReveal({
                 : "ไม่ได้ส่งคำตอบ"}
         </div>
         <p className="mt-0.5 text-xs">
-          {isCorrect ? scoreSummary : `ไม่เสียแต้ม ลองข้อต่อไปได้เลย · ${scoreSummary}`}
+          {isCorrect ? scoreSummary : `ไม่เสีย${unit} ลองข้อต่อไปได้เลย · ${scoreSummary}`}
         </p>
       </div>
 
