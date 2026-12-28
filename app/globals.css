@@ -6,6 +6,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fonts (app/layout.tsx): latin before thai, so the fallback face never takes Latin text from the web font. */
+html {
+  --font-plex-sans-thai: var(--font-plex-sans-thai-latin), var(--font-plex-sans-thai-thai), "IBM Plex Sans Thai Fallback";
+  --font-noto-serif-thai: var(--font-noto-serif-thai-latin), var(--font-noto-serif-thai-thai), "Noto Serif Thai Fallback";
+}
+
+/* Metric-matched local fallbacks, same values the Google Fonts loader generated. */
+@font-face {
+  font-family: "IBM Plex Sans Thai Fallback";
+  src: local(Arial);
+  ascent-override: 110.31%;
+  descent-override: 52.78%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.17%;
+}
+@font-face {
+  font-family: "IBM Plex Sans Fallback";
+  src: local(Arial);
+  ascent-override: 101.32%;
+  descent-override: 27.18%;
+  line-gap-override: 0.0%;
+  size-adjust: 101.17%;
+}
+@font-face {
+  font-family: "IBM Plex Mono Fallback";
+  src: local(Arial);
+  ascent-override: 76.16%;
+  descent-override: 20.43%;
+  line-gap-override: 0.0%;
+  size-adjust: 134.59%;
+}
+@font-face {
+  font-family: "Noto Serif Thai Fallback";
+  src: local(Times New Roman);
+  ascent-override: 89.86%;
+  descent-override: 45.1%;
+  line-gap-override: 0.0%;
+  size-adjust: 118.4%;
+}
+
 /* shadcn/ui theme: Clean Flat teal (Tailwind v4, oklch) */
 @theme inline {
   --font-sans: var(--font-plex-sans-thai), var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
