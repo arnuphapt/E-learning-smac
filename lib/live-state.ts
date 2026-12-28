@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import { rankRows } from "@/lib/live";
+import { rankRows, teamScore } from "@/lib/live";
+import { liveCache } from "@/lib/live-cache";
 import { readLiveRows } from "@/lib/live-server";
 import { petAssetUrl } from "@/lib/pet-asset-path";
 import type { PetDb } from "@/lib/pets";
@@ -9,6 +10,8 @@ interface LiveSessionInfo {
   id: string;
   course_id: string;
   team_mode: boolean;
+  phase: string;
+  current_index: number;
 }
 
 interface TeamSummary {
@@ -17,153 +20,198 @@ interface TeamSummary {
   colorNo: number;
 }
 
+async function loadTeams(db: SupabaseClient<Database>, courseId: string): Promise<TeamSummary[]> {
+  const { data, error } = await db
+    .from("live_teams")
+    .select("id, name, color_no")
+    .eq("course_id", courseId)
+    .order("color_no", { ascending: true });
+  if (error) throw error;
+  return (data || []).map((t) => ({ id: t.id, name: t.name, colorNo: t.color_no }));
+}
+
+// What a player sees in the lobby: the head count and their own team.
+async function loadLobby(db: SupabaseClient<Database>, session: LiveSessionInfo) {
+  const [teams, { data: rows, error }] = await Promise.all([
+    session.team_mode ? loadTeams(db, session.course_id) : Promise.resolve([] as TeamSummary[]),
+    readLiveRows(() => db
+      .from("live_players")
+      .select("user_id, team_id")
+      .eq("session_id", session.id)
+      .order("joined_at", { ascending: true })
+      .order("user_id")),
+  ]);
+  if (error) throw error;
+  return { teams, teamOf: new Map((rows || []).map((r) => [r.user_id, r.team_id])) };
+}
+
+// 1 s: players still join, change team and get renamed in the lobby.
+const lobbyCache = liveCache<Awaited<ReturnType<typeof loadLobby>>>(1000, 200);
+
 async function getLobbyState(
   db: SupabaseClient<Database>,
   session: LiveSessionInfo,
   { isHost, callerId }: { isHost: boolean; callerId: string }
 ): Promise<{ phaseState: Record<string, unknown>; phaseMe: Record<string, unknown> }> {
-  if (session.team_mode) {
-    const [{ data: teamsData, error: tErr }, { data: rows, error: pErr }] = await Promise.all([
-      db
-        .from("live_teams")
-        .select("id, name, color_no")
-        .eq("course_id", session.course_id)
-        .order("color_no", { ascending: true }),
-      readLiveRows(() => db
-        .from("live_players")
-        .select("user_id, display_name, joined_at, team_id")
-        .eq("session_id", session.id)
-        .order("joined_at", { ascending: true })
-        .order("user_id")),
-    ]);
-    if (tErr) throw tErr;
-    if (pErr) throw pErr;
-
-    const players = rows || [];
-    const teams = (teamsData || []).map((t) => ({
-      id: t.id,
-      name: t.name,
-      colorNo: t.color_no,
-      players: players.filter((p) => p.team_id === t.id).map((p) => ({
-        userId: p.user_id,
-        name: p.display_name,
-      })),
-    }));
-
-    if (isHost) {
-      return {
-        phaseState: {
-          players: players.map((r) => ({
-            userId: r.user_id,
-            name: r.display_name,
-            joinedAt: r.joined_at,
-          })),
-          teams,
-        },
-        phaseMe: {},
-      };
-    } else {
-      const myPlayer = players.find((p) => p.user_id === callerId);
-      const myTeam = myPlayer?.team_id
-        ? (teamsData || []).find((t) => t.id === myPlayer.team_id)
-        : null;
-
-      return {
-        phaseState: {
-          players: players.length,
-        },
-        phaseMe: {
-          team: myTeam
-            ? {
-                id: myTeam.id,
-                name: myTeam.name,
-                colorNo: myTeam.color_no,
-              }
-            : null,
-        },
-      };
-    }
+  if (!isHost) {
+    const { teams, teamOf } = await lobbyCache.getWith(session.id, () => loadLobby(db, session), (l) => l.teamOf.has(callerId));
+    return {
+      phaseState: { players: teamOf.size },
+      phaseMe: session.team_mode ? { team: teams.find((t) => t.id === teamOf.get(callerId)) ?? null } : {},
+    };
   }
 
-  if (isHost) {
-    const { data: rows, error } = await readLiveRows(() => db
+  // The host always reads fresh.
+  const [teamList, { data: rows, error }] = await Promise.all([
+    session.team_mode ? loadTeams(db, session.course_id) : Promise.resolve(null),
+    readLiveRows(() => db
       .from("live_players")
-      .select("user_id, display_name, joined_at")
+      .select("user_id, display_name, joined_at, team_id")
       .eq("session_id", session.id)
-      .order("joined_at", { ascending: true }).order("user_id"));
-    if (error) throw error;
-
-    return {
-      phaseState: {
-        players: (rows || []).map((r) => ({
-          userId: r.user_id,
-          name: r.display_name,
-          joinedAt: r.joined_at,
-        })),
-      },
-      phaseMe: {},
-    };
-  } else {
-    const { count, error } = await db
-      .from("live_players")
-      .select("*", { count: "exact", head: true })
-      .eq("session_id", session.id);
-    if (error) throw error;
-
-    return {
-      phaseState: {
-        players: count ?? 0,
-      },
-      phaseMe: {},
-    };
-  }
-}
-
-interface StandingRow {
-  userId: string;
-  name: string;
-  score: number;
-  rank: number;
-}
-
-interface TeamStandingRow extends TeamSummary {
-  score: number;
-  members: number;
-}
-
-// One live_standings RPC call: query count and rows transferred do not grow with the number of players.
-// Ranking/tie-break rules are documented in supabase/migrations/20261126010000_live_standings_rpc.sql.
-async function computeStandings(
-  db: SupabaseClient<Database>,
-  sessionId: string,
-  callerId: string
-) {
-  const { data, error } = await db
-    .rpc("live_standings", { p_session: sessionId, p_user: callerId })
-    .single();
+      .order("joined_at", { ascending: true })
+      .order("user_id")),
+  ]);
   if (error) throw error;
 
-  const top5 = (Array.isArray(data.top) ? data.top : []) as unknown as StandingRow[];
-  const teamRows = (Array.isArray(data.teams) ? data.teams : []) as unknown as TeamStandingRow[];
-
-  const teams: TeamSummary[] = teamRows.map((t) => ({ id: t.id, name: t.name, colorNo: t.colorNo }));
-  const teamBoard = rankRows(teamRows, "score");
-  const meTeamBase = data.me_team_id ? teams.find((t) => t.id === data.me_team_id) : undefined;
-  const meTeam = meTeamBase
-    ? { ...meTeamBase, rank: teamBoard.find((t) => t.id === meTeamBase.id)?.rank ?? null }
-    : null;
+  const players = rows || [];
+  const teams = teamList?.map((t) => ({
+    ...t,
+    players: players.filter((p) => p.team_id === t.id).map((p) => ({
+      userId: p.user_id,
+      name: p.display_name,
+    })),
+  }));
 
   return {
-    playerCount: data.player_count,
-    top5,
-    top3: top5.slice(0, 3),
-    meTotalScore: Number(data.me_score) || 0,
-    meRank: data.me_rank ?? null,
-    teams,
-    teamBoard,
-    meTeam,
+    phaseState: {
+      players: players.map((r) => ({
+        userId: r.user_id,
+        name: r.display_name,
+        joinedAt: r.joined_at,
+      })),
+      ...(teams ? { teams } : {}),
+    },
+    phaseMe: {},
   };
 }
+
+// Room-wide standings with the numbers, order and ties of the live_standings SQL (20261206000000_live_tiebreak.sql),
+// built once per room instead of once per caller. Keep the two in step.
+async function loadStandings(db: SupabaseClient<Database>, session: LiveSessionInfo) {
+  const [totals, players, teams] = await Promise.all([
+    readLiveRows(() => db.rpc("live_session_rankings", { p_session: session.id }).order("user_id")),
+    // Ordered by the DB, and rankRows is stable: full ties keep the SQL's joined_at, user_id order.
+    readLiveRows(() => db
+      .from("live_players")
+      .select("user_id, display_name, team_id")
+      .eq("session_id", session.id)
+      .order("joined_at", { ascending: true })
+      .order("user_id")),
+    session.team_mode ? loadTeams(db, session.course_id) : Promise.resolve([] as TeamSummary[]),
+  ]);
+  if (totals.error) throw totals.error;
+  if (players.error) throw players.error;
+
+  const totalOf = new Map(totals.data.map((r) => [r.user_id, r]));
+  const ranked = rankRows(
+    players.data.flatMap((p) => {
+      const t = totalOf.get(p.user_id);
+      return t
+        ? [{
+            userId: p.user_id,
+            name: p.display_name,
+            teamId: p.team_id,
+            score: Number(t.score),
+            correct: Number(t.correct),
+            elapsedMs: Number(t.total_elapsed_ms),
+          }]
+        : [];
+    }),
+    "score",
+    [{ key: "correct" }, { key: "elapsedMs", asc: true }]
+  );
+
+  return {
+    players: new Map(ranked.map((p) => [p.userId, p])),
+    top5: ranked.slice(0, 5).map(({ userId, name, score, rank }) => ({ userId, name, score, rank })),
+    teams,
+    teamBoard: rankRows(
+      teams.map((t) => {
+        const scores = ranked.filter((p) => p.teamId === t.id).map((p) => p.score);
+        return { ...t, score: teamScore(scores), members: scores.length };
+      }),
+      "score"
+    ),
+  };
+}
+
+function standingsFor(room: Awaited<ReturnType<typeof loadStandings>>, callerId: string) {
+  const me = room.players.get(callerId);
+  const myTeam = me?.teamId ? room.teams.find((t) => t.id === me.teamId) : undefined;
+  return {
+    playerCount: room.players.size,
+    top5: room.top5,
+    top3: room.top5.slice(0, 3),
+    meTotalScore: me?.score ?? 0,
+    meRank: me?.rank ?? null,
+    teams: room.teams,
+    teamBoard: room.teamBoard,
+    meTeam: myTeam ? { ...myTeam, rank: room.teamBoard.find((t) => t.id === myTeam.id)?.rank ?? null } : null,
+  };
+}
+
+// Session questions are a snapshot taken at room creation and never updated. The row holds `answer`: each phase
+// copies out only what it may send.
+async function loadQuestion(db: SupabaseClient<Database>, session: LiveSessionInfo) {
+  const { data, error } = await db
+    .from("live_session_questions")
+    .select("text, choices, time_limit_sec, answer")
+    .eq("session_id", session.id)
+    .eq("idx", session.current_index)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+const questionCache = liveCache<Awaited<ReturnType<typeof loadQuestion>>>(10 * 60 * 1000, 500);
+const getQuestion = (db: SupabaseClient<Database>, session: LiveSessionInfo) =>
+  questionCache.get(`${session.id}:${session.current_index}`, () => loadQuestion(db, session));
+
+// reveal / leaderboard / ended: answers are closed (live_answer_submit needs phase 'question' under a lock on the
+// session row), so only names can still change.
+async function loadRoom(db: SupabaseClient<Database>, session: LiveSessionInfo) {
+  const reveal = session.phase === "reveal";
+  const [standings, stats, answers] = await Promise.all([
+    loadStandings(db, session),
+    reveal
+      ? db.rpc("live_question_stats", { p_session: session.id }).eq("idx", session.current_index).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    reveal
+      ? readLiveRows(() => db
+          .from("live_answers")
+          .select("user_id, chosen, correct, points")
+          .eq("session_id", session.id)
+          .eq("question_idx", session.current_index)
+          .order("user_id"))
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (stats.error) throw stats.error;
+  if (answers.error) throw answers.error;
+  return {
+    standings,
+    questionStats: stats.data,
+    answers: new Map((answers.data || []).map((a) => [a.user_id, a])),
+  };
+}
+
+// 5 s: a late joiner, a rejoin under a new name or a team rename can still change what is shown.
+const roomCache = liveCache<Awaited<ReturnType<typeof loadRoom>>>(5000, 100);
+const getRoom = (db: SupabaseClient<Database>, session: LiveSessionInfo, callerId: string, isHost: boolean) =>
+  roomCache.getWith(
+    `${session.id}:${session.phase}:${session.current_index}`,
+    () => loadRoom(db, session),
+    (room) => isHost || room.standings.players.has(callerId)
+  );
 
 // Host podium only: partner model URL per top-3 user (userId -> modelUrl). Users without a hatched partner are omitted.
 async function loadPodiumPartners(db: SupabaseClient<Database>, userIds: string[]): Promise<Record<string, string>> {
@@ -188,6 +236,20 @@ async function loadPodiumPartners(db: SupabaseClient<Database>, userIds: string[
     if (path) out[r.user_id] = petAssetUrl(path);
   }
   return out;
+}
+
+// Only `true` is kept. No route or function removes a player from a room (only account / session deletion cascades).
+const memberCache = liveCache<boolean>(10 * 60 * 1000, 5000);
+
+async function isPlayer(db: SupabaseClient<Database>, sessionId: string, userId: string): Promise<boolean> {
+  const { data, error } = await db
+    .from("live_players")
+    .select("user_id")
+    .eq("session_id", sessionId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return !!data;
 }
 
 async function getQuestionTeam(
@@ -226,18 +288,10 @@ export async function loadLiveState(
   if (sErr) throw sErr;
   if (!session) return null;
 
+  // The session row above is never cached: a client refetching right after a phase change must see the new phase.
   const isHost = session.host_id === callerId;
-  if (!isHost) {
-    const { data: player, error: pErr } = await db
-      .from("live_players")
-      .select("user_id")
-      .eq("session_id", id)
-      .eq("user_id", callerId)
-      .maybeSingle();
-    if (pErr) throw pErr;
-    if (!player) {
-      return null;
-    }
+  if (!isHost && !(await memberCache.get(`${session.id}:${callerId}`, () => isPlayer(db, session.id, callerId)))) {
+    return null;
   }
 
   let phaseState: Record<string, unknown> = {};
@@ -253,24 +307,16 @@ export async function loadLiveState(
 
     case "question": {
       const [
-        { data: qData, error: qErr },
-        { data: myAnswer, error: myErr },
-        { data: mySessionAnswers, error: myScoreErr },
+        qData,
+        { data: myAnswers, error: myErr },
         { count: answeredCount, error: aErr },
         { count: playerCount, error: pErr },
         meTeam,
       ] = await Promise.all([
-        db.from("live_session_questions")
-          .select("text, choices, time_limit_sec")
-          .eq("session_id", session.id).eq("idx", session.current_index).maybeSingle(),
-        db.from("live_answers").select("chosen")
-          .eq("session_id", session.id).eq("question_idx", session.current_index)
-          .eq("user_id", callerId).maybeSingle(),
-        !isHost
-          ? db.from("live_answers").select("points")
-              .eq("session_id", session.id).eq("user_id", callerId)
-              .lt("question_idx", session.current_index)
-          : Promise.resolve({ data: null as { points: number }[] | null, error: null }),
+        getQuestion(db, session),
+        db.from("live_answers").select("question_idx, chosen, points")
+          .eq("session_id", session.id).eq("user_id", callerId)
+          .lte("question_idx", session.current_index),
         isHost
           ? db.from("live_answers").select("*", { count: "exact", head: true })
               .eq("session_id", session.id).eq("question_idx", session.current_index)
@@ -280,9 +326,7 @@ export async function loadLiveState(
           : Promise.resolve({ count: null as number | null, error: null }),
         session.team_mode && !isHost ? getQuestionTeam(db, session.id, callerId) : Promise.resolve(null),
       ]);
-      if (qErr) throw qErr;
       if (myErr) throw myErr;
-      if (myScoreErr) throw myScoreErr;
       if (aErr) throw aErr;
       if (pErr) throw pErr;
 
@@ -303,8 +347,9 @@ export async function loadLiveState(
         ...(isHost ? { answeredCount: answeredCount ?? 0, playerCount: playerCount ?? 0 } : {}),
       };
 
+      const myAnswer = myAnswers?.find((r) => r.question_idx === session.current_index);
       const totalScore = !isHost
-        ? (mySessionAnswers || []).reduce((sum, r) => sum + (Number(r.points) || 0), 0)
+        ? (myAnswers || []).reduce((sum, r) => sum + (r === myAnswer ? 0 : Number(r.points) || 0), 0)
         : undefined;
 
       phaseMe = {
@@ -317,30 +362,13 @@ export async function loadLiveState(
     }
 
     case "reveal": {
-      const [
-        { data: qData, error: qErr },
-        { data: myAnswer, error: myErr },
-        { data: questionStats, error: qaErr },
-        standings,
-      ] = await Promise.all([
-        db.from("live_session_questions")
-          .select("text, choices, time_limit_sec, answer")
-          .eq("session_id", session.id)
-          .eq("idx", session.current_index)
-          .maybeSingle(),
-        db.from("live_answers")
-          .select("chosen, correct, points")
-          .eq("session_id", session.id)
-          .eq("question_idx", session.current_index)
-          .eq("user_id", callerId)
-          .maybeSingle(),
-        db.rpc("live_question_stats", { p_session: session.id })
-          .eq("idx", session.current_index).maybeSingle(),
-        computeStandings(db, session.id, callerId),
+      const [qData, room] = await Promise.all([
+        getQuestion(db, session),
+        getRoom(db, session, callerId, isHost),
       ]);
-      if (qErr) throw qErr;
-      if (myErr) throw myErr;
-      if (qaErr) throw qaErr;
+      const standings = standingsFor(room.standings, callerId);
+      const questionStats = room.questionStats;
+      const myAnswer = room.answers.get(callerId);
 
       const distribution: Record<string, number> = {};
       if (qData && Array.isArray(qData.choices)) {
@@ -429,7 +457,7 @@ export async function loadLiveState(
     }
 
     case "leaderboard": {
-      const standings = await computeStandings(db, session.id, callerId);
+      const standings = standingsFor((await getRoom(db, session, callerId, isHost)).standings, callerId);
 
       const teamBoard = session.team_mode ? standings.teamBoard : undefined;
       const meTeam = session.team_mode ? standings.meTeam : undefined;
@@ -452,7 +480,7 @@ export async function loadLiveState(
     }
 
     case "ended": {
-      const standings = await computeStandings(db, session.id, callerId);
+      const standings = standingsFor((await getRoom(db, session, callerId, isHost)).standings, callerId);
 
       const teamBoard = session.team_mode ? standings.teamBoard : undefined;
       const meTeam = session.team_mode ? standings.meTeam : undefined;
