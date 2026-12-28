@@ -504,6 +504,7 @@ export type Database = {
       }
       live_answers: {
         Row: {
+          account_id: string | null
           answered_at: string
           chosen: string
           correct: boolean
@@ -514,6 +515,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_id?: never
           answered_at?: string
           chosen: string
           correct: boolean
@@ -524,6 +526,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_id?: never
           answered_at?: string
           chosen?: string
           correct?: boolean
@@ -549,15 +552,15 @@ export type Database = {
             referencedColumns: ["session_id", "idx"]
           },
           {
-            foreignKeyName: "live_answers_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "live_answers_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "user_directory"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "live_answers_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "live_answers_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -566,6 +569,7 @@ export type Database = {
       }
       live_players: {
         Row: {
+          account_id: string | null
           display_name: string
           joined_at: string
           session_id: string
@@ -573,6 +577,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_id?: never
           display_name: string
           joined_at?: string
           session_id: string
@@ -580,6 +585,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_id?: never
           display_name?: string
           joined_at?: string
           session_id?: string
@@ -602,15 +608,15 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "live_players_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "live_players_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "user_directory"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "live_players_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "live_players_account_id_fkey"
+            columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -737,6 +743,7 @@ export type Database = {
       }
       live_sessions: {
         Row: {
+          allow_guests: boolean
           course_id: string
           created_at: string
           current_index: number
@@ -754,6 +761,7 @@ export type Database = {
           total: number
         }
         Insert: {
+          allow_guests?: boolean
           course_id: string
           created_at?: string
           current_index?: number
@@ -771,6 +779,7 @@ export type Database = {
           total: number
         }
         Update: {
+          allow_guests?: boolean
           course_id?: string
           created_at?: string
           current_index?: number
@@ -1637,6 +1646,10 @@ export type Database = {
       }
       live_is_host: { Args: { p_session: string }; Returns: boolean }
       live_is_player: { Args: { p_session: string }; Returns: boolean }
+      live_join_guest: {
+        Args: { p_name: string; p_session: string; p_user: string }
+        Returns: string
+      }
       live_join_session: {
         Args: { p_name: string; p_session: string; p_user: string }
         Returns: string
@@ -1674,6 +1687,7 @@ export type Database = {
       }
       live_session_create: {
         Args: {
+          p_allow_guests?: boolean
           p_course: string
           p_host: string
           p_pin: string

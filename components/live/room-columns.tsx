@@ -10,7 +10,7 @@ import type { Database } from "@/lib/database.types";
 
 export type LiveSessionRow = Pick<
   Database["public"]["Tables"]["live_sessions"]["Row"],
-  "id" | "course_id" | "title" | "pin" | "phase" | "total" | "restrict_to_course" | "team_mode" | "created_at" | "ended_at"
+  "id" | "course_id" | "title" | "pin" | "phase" | "total" | "restrict_to_course" | "allow_guests" | "team_mode" | "created_at" | "ended_at"
 >;
 
 export const ongoingRoomColumns: DataTableColumnDef[] = [
@@ -43,7 +43,7 @@ export const ongoingRoomColumns: DataTableColumnDef[] = [
       <div className="flex flex-col items-start gap-1">
         <Badge variant="outline">{row.original.team_mode ? "โหมดทีม" : "โหมดเดี่ยว"}</Badge>
         <span className="text-xs text-muted-foreground">
-          {row.original.restrict_to_course ? "จำกัดเฉพาะรายวิชา" : "เปิดสาธารณะ"}
+          {row.original.restrict_to_course ? "จำกัดเฉพาะรายวิชา" : row.original.allow_guests ? "เปิดให้บุคคลภายนอก" : "ผู้ใช้ในระบบทุกคน"}
         </span>
       </div>
     ),

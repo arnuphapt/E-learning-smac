@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { isStaffRole } from "@/lib/roles";
 import { rankRows } from "@/lib/live";
 import { json, getLiveCaller, readLiveRows } from "@/lib/live-server";
+import { isGuestId } from "@/lib/live-guest";
 
 interface TeamResultRow {
   name: string;
@@ -105,7 +106,7 @@ export async function GET(
 
     // totalMs is only used for ranking; keep it out of the response.
     const players = rankRows(rawPlayers, "score", [{ key: "correct" }, { key: "totalMs", asc: true }])
-      .map((p) => ({ userId: p.userId, name: p.name, team: p.team, score: p.score, correct: p.correct, rank: p.rank }));
+      .map((p) => ({ userId: p.userId, name: p.name, guest: isGuestId(p.userId), team: p.team, score: p.score, correct: p.correct, rank: p.rank }));
 
     // 5. Teams: (team_mode only, from live_team_results joined to live_teams)
     let teams: Array<TeamResultRow & { rank: number }> = [];

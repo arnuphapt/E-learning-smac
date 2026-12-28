@@ -39,6 +39,9 @@ interface CreateLiveResponse {
   pin?: string;
 }
 
+/** Who may join: students of the course, any signed-in user, or also people without an account. */
+type RoomAccess = "course" | "any" | "guests";
+
 const TEAM_COUNTS = [2, 3, 4, 5, 6, 7, 8];
 
 function RadioCard({ value, id, title, desc }: { value: string; id: string; title: ReactNode; desc?: ReactNode }) {
@@ -71,7 +74,7 @@ export function OpenRoomDialog({
   const router = useRouter();
   const [selectedQuiz, setSelectedQuiz] = useState(preselectedQuizId);
   const [pickedCourse, setPickedCourse] = useState("");
-  const [restrictToCourse, setRestrictToCourse] = useState(true);
+  const [access, setAccess] = useState<RoomAccess>("course");
   const [teamMode, setTeamMode] = useState(false);
   const [teamCount, setTeamCount] = useState(4);
   const [submitting, setSubmitting] = useState(false);
@@ -105,7 +108,8 @@ export function OpenRoomDialog({
         body: JSON.stringify({
           quiz_id: selectedQuiz,
           course_id: selectedCourse,
-          restrict_to_course: restrictToCourse,
+          restrict_to_course: access === "course",
+          allow_guests: access === "guests",
           team_mode: teamMode,
           team_count: teamMode ? Number(teamCount) : undefined,
         }),
@@ -226,8 +230,8 @@ export function OpenRoomDialog({
           <div className="flex flex-col gap-2">
             <Label id="live-restrict-label">สิทธิ์การเข้าร่วมห้อง</Label>
             <RadioGroup
-              value={restrictToCourse ? "course" : "any"}
-              onValueChange={(v) => setRestrictToCourse(v === "course")}
+              value={access}
+              onValueChange={(v) => setAccess(v as RoomAccess)}
               aria-labelledby="live-restrict-label"
               className="gap-2"
             >
@@ -240,8 +244,14 @@ export function OpenRoomDialog({
               <RadioCard
                 value="any"
                 id="live-restrict-any"
-                title="ทุกคนที่มี PIN"
+                title="ผู้ใช้ในระบบทุกคนที่มี PIN"
                 desc="นักศึกษาที่ล็อกอินระบบทุกคนสามารถกรอก PIN เพื่อเข้าร่วมได้"
+              />
+              <RadioCard
+                value="guests"
+                id="live-restrict-guests"
+                title="ทุกคนที่มี PIN รวมบุคคลภายนอก"
+                desc="คนนอกเข้าที่หน้า /play ด้วย PIN และชื่อเล่น ไม่ต้องล็อกอิน ใช้ได้เฉพาะห้องนี้ และไม่ได้รับแต้มหรือไข่"
               />
             </RadioGroup>
           </div>

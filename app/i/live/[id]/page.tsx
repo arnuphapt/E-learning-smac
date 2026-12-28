@@ -195,7 +195,7 @@ export default function HostLiveSessionPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setSiteUrl(`${window.location.origin}/s/live`);
+      setSiteUrl(window.location.origin);
     }
   }, []);
 
@@ -218,6 +218,7 @@ export default function HostLiveSessionPage() {
         }
         // Realtime also triggers a fetch; start one now without blocking `advancing` on it.
         void refresh();
+        if (res.ok) signal("phase-changed"); // guests get no postgres_changes
         return res.ok || res.status === 409;
       } catch (e) {
         console.error("Advance failed:", e);
@@ -226,7 +227,7 @@ export default function HostLiveSessionPage() {
         setAdvancing(false);
       }
     },
-    [id, advancing, refresh]
+    [id, advancing, refresh, signal]
   );
 
   const handleEndGame = async () => {
@@ -333,6 +334,7 @@ export default function HostLiveSessionPage() {
             players={players}
             teams={teams}
             siteUrl={siteUrl}
+            allowGuests={!!state.allow_guests}
             advancing={advancing}
             movingPlayerId={movingPlayerId}
             onStart={() => handleAdvance("start")}

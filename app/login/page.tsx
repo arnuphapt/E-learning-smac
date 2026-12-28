@@ -78,6 +78,7 @@ function LoginContent() {
 
         <div className="login-footer">
           <Link href="/">← กลับหน้าหลัก</Link>
+          <Link href="/play">เล่นควิซด้วย PIN (ไม่ต้องล็อกอิน)</Link>
           <p className="login-college">วิทยาลัยพยาบาลศรีมหาสารคาม · สถาบันพระบรมราชชนก</p>
         </div>
       </div>

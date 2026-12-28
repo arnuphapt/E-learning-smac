@@ -27,19 +27,23 @@ const GRANT_RETRY_MS = 1500;
 export function PlayerEnded({
   state,
   sessionId = "",
+  guest = false,
 }: {
   state: PlayerEndedState;
   sessionId?: string;
+  /** No account: no wallet, no eggs. */
+  guest?: boolean;
 }) {
   const { me = {}, playerCount, total } = state;
   const rank = me.rank;
   const isPodium = !!rank && rank <= 3;
 
   const [petMe, setPetMe] = useState<PetMe | null>(null);
-  const [waitingGrant, setWaitingGrant] = useState(Boolean(sessionId));
+  const [waitingGrant, setWaitingGrant] = useState(Boolean(sessionId) && !guest);
   const [walletFailed, setWalletFailed] = useState(false);
 
   useEffect(() => {
+    if (guest) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -87,7 +91,7 @@ export function PlayerEnded({
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [sessionId]);
+  }, [sessionId, guest]);
 
   const sessionGain =
     petMe?.lastGrant && (!sessionId || petMe.lastGrant.sessionId === sessionId)
@@ -232,7 +236,7 @@ export function PlayerEnded({
           </Button>
         )}
         <Button asChild variant="outline" size="lg" className="min-h-[48px] w-full rounded-2xl text-[15px] font-semibold">
-          <Link href="/s/live">กลับหน้าหลักควิซสด</Link>
+          <Link href={guest ? "/play" : "/s/live"}>{guest ? "เข้าร่วมห้องอื่น" : "กลับหน้าหลักควิซสด"}</Link>
         </Button>
       </div>
     </div>

@@ -15,6 +15,9 @@ export async function middleware(request: NextRequest) {
   if (
     pathname === "/" ||
     pathname === "/login" ||
+    // Live quiz guests (PIN + nickname, no account): the /api/play routes check the guest cookie themselves.
+    inside(pathname, "/play") ||
+    inside(pathname, "/api/play") ||
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||

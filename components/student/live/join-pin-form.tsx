@@ -2,23 +2,32 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 import { FormField } from "@/components/common/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-/** PIN entry (Kahoot style): 6 digits, POST /api/live/join, then the room page. */
-export function JoinPinForm() {
+/** PIN entry (Kahoot style): 6 digits + display name, POST to `endpoint`, then the room page under `roomBase`. */
+export function JoinPinForm({
+  endpoint,
+  roomBase,
+  accountName = "",
+  initialPin = "",
+}: {
+  endpoint: string;
+  roomBase: string;
+  /** Prefills the display name; empty for guests. */
+  accountName?: string;
+  initialPin?: string;
+}) {
   const router = useRouter();
-  const [pin, setPin] = useState("");
+  const [pin, setPin] = useState(initialPin);
   const [joining, setJoining] = useState(false);
   const [pinError, setPinError] = useState("");
-  const { data: session } = useSession();
   // null = untouched, so the field follows the account name once the session loads
   const [editedName, setEditedName] = useState<string | null>(null);
-  const displayName = editedName ?? session?.user?.name ?? "";
+  const displayName = editedName ?? accountName;
 
   async function handleJoin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,7 +47,7 @@ export function JoinPinForm() {
 
     setJoining(true);
     try {
-      const res = await fetch("/api/live/join", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: trimmedPin, name: trimmedName }),
@@ -51,7 +60,7 @@ export function JoinPinForm() {
         return;
       }
 
-      router.push(data.firstEgg ? `/s/live/${data.id}?firstEgg=1` : `/s/live/${data.id}`);
+      router.push(data.firstEgg ? `${roomBase}/${data.id}?firstEgg=1` : `${roomBase}/${data.id}`);
     } catch {
       setPinError("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง");
       setJoining(false);

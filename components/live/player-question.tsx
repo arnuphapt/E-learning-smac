@@ -32,12 +32,15 @@ export function PlayerQuestion({
   sessionId,
   score = 0,
   petMe = null,
+  guest = false,
   onRefresh,
 }: {
   state: PlayerQuestionState;
   sessionId: string;
   score?: number;
   petMe?: PetMe | null;
+  /** No account: guest API, no companion card (it talks about points and eggs). */
+  guest?: boolean;
   onRefresh?: () => void;
 }) {
   const { question, index, total, deadline, now, me } = state;
@@ -107,7 +110,7 @@ export function PlayerQuestion({
         setHasAnswered(true);
         setStatusMessage("ส่งคำตอบแล้ว รอเฉลย");
 
-        const res = await fetch(`/api/live/${sessionId}/answer`, {
+        const res = await fetch(`${guest ? "/api/play" : "/api/live"}/${sessionId}/answer`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -142,7 +145,7 @@ export function PlayerQuestion({
         setSubmitting(false);
       }
     },
-    [hasAnswered, submitting, sessionId, index, onRefresh]
+    [hasAnswered, submitting, sessionId, guest, index, onRefresh]
   );
 
   // Keyboard navigation for answer buttons (1, 2, 3, 4 or A, B, C, D)
@@ -190,7 +193,7 @@ export function PlayerQuestion({
         }
       />
 
-      <CompanionCard phase={hasAnswered ? "answered" : "asking"} score={score} petMe={petMe} />
+      {!guest && <CompanionCard phase={hasAnswered ? "answered" : "asking"} score={score} petMe={petMe} />}
 
       {hasAnswered ? (
         <div className="mv-pop rounded-[18px] border border-primary/25 bg-primary-soft px-3 py-2 text-center">

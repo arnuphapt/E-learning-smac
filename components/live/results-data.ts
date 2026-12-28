@@ -9,6 +9,8 @@ export interface ResultSession {
 export interface ResultPlayer {
   userId: string;
   name: string;
+  /** Joined with a PIN and a nickname, without an account. */
+  guest: boolean;
   team: string | null;
   score: number;
   correct: number;
@@ -61,6 +63,7 @@ export async function exportResultsExcel(data: LiveResultsData) {
     const row: Record<string, string | number> = {
       "อันดับ": p.rank,
       "ชื่อผู้เล่น": p.name,
+      "ประเภท": p.guest ? "บุคคลภายนอก" : "ผู้ใช้ในระบบ",
     };
     if (data.session?.team_mode) {
       row["ทีม"] = p.team || "-";

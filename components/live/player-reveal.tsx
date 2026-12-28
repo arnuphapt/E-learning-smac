@@ -27,7 +27,16 @@ export interface PlayerRevealState {
   playerCount?: number;
 }
 
-export function PlayerReveal({ state, petMe = null }: { state: PlayerRevealState; petMe?: PetMe | null }) {
+export function PlayerReveal({
+  state,
+  petMe = null,
+  guest = false,
+}: {
+  state: PlayerRevealState;
+  petMe?: PetMe | null;
+  /** No account: no companion card. */
+  guest?: boolean;
+}) {
   const { me = {}, question, answer, index, total, playerCount } = state;
   const isCorrect = !!me.correct;
   const hasAnswered = !!me.answered;
@@ -71,12 +80,14 @@ export function PlayerReveal({ state, petMe = null }: { state: PlayerRevealState
         }
       />
 
-      <CompanionCard
-        phase={isCorrect ? "correct" : "wrong"}
-        score={totalScore}
-        gain={isCorrect ? points : 0}
-        petMe={petMe}
-      />
+      {!guest && (
+        <CompanionCard
+          phase={isCorrect ? "correct" : "wrong"}
+          score={totalScore}
+          gain={isCorrect ? points : 0}
+          petMe={petMe}
+        />
+      )}
 
       <div
         className={cn(

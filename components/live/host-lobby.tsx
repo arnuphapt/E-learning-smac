@@ -100,6 +100,7 @@ export function HostLobby({
   players,
   teams,
   siteUrl,
+  allowGuests,
   advancing,
   movingPlayerId,
   onStart,
@@ -111,7 +112,10 @@ export function HostLobby({
   teamMode: boolean;
   players: LobbyPlayer[];
   teams: LobbyTeam[];
+  /** Site origin; empty until mounted. */
   siteUrl: string;
+  /** The room also takes players without an account (page /play). */
+  allowGuests: boolean;
   advancing: boolean;
   movingPlayerId: string | null;
   onStart: () => void;
@@ -122,10 +126,16 @@ export function HostLobby({
 
   return (
     <div className="mx-auto my-auto w-full max-w-4xl py-6 text-center">
-      <Card className="mb-6 inline-flex rounded-full px-6 py-3 shadow-sm">
+      <Card className={cn("mb-6 inline-flex gap-1 px-6 py-3 shadow-sm", allowGuests ? "rounded-3xl" : "rounded-full")}>
         <p className="text-base font-medium text-foreground sm:text-xl">
-          เข้า <span className="font-bold text-primary underline underline-offset-4">{siteUrl || "/s/live"}</span> แล้วกรอก PIN
+          เข้า <span className="font-bold text-primary underline underline-offset-4">{`${siteUrl}/s/live`}</span> แล้วกรอก PIN
         </p>
+        {allowGuests && (
+          <p className="text-base font-medium text-foreground sm:text-xl">
+            บุคคลภายนอก (ไม่ต้องล็อกอิน) เข้า{" "}
+            <span className="font-bold text-primary underline underline-offset-4">{`${siteUrl}/play`}</span>
+          </p>
+        )}
       </Card>
 
       <Card className="mx-auto max-w-2xl gap-0 border-2 border-primary/30 p-6 shadow-sm sm:p-10">

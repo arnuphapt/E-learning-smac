@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -71,6 +71,14 @@ export function syncSupabaseUser(
     cached = null;
     authResolve?.(false);
   }
+}
+
+let guestClient: SupabaseClient<Database> | null = null;
+
+/** Anon client for live quiz guests (no account, no JWT): Realtime broadcast only, RLS gives it no live tables. */
+export function guestSupabase(): SupabaseClient<Database> {
+  guestClient ??= createClient<Database>(supabaseUrl, supabaseKey, { accessToken: async () => null });
+  return guestClient;
 }
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {

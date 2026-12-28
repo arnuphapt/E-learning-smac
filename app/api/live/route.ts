@@ -7,6 +7,7 @@ interface CreateLiveBody {
   quiz_id?: unknown;
   course_id?: unknown;
   restrict_to_course?: unknown;
+  allow_guests?: unknown;
   team_mode?: unknown;
   team_count?: unknown;
 }
@@ -26,12 +27,17 @@ export async function POST(req: NextRequest) {
       quiz_id,
       course_id,
       restrict_to_course = true,
+      allow_guests = false,
       team_mode,
       team_count,
     } = (rawBody && typeof rawBody === "object" ? rawBody : {}) as CreateLiveBody;
 
     if (!quiz_id || typeof quiz_id !== "string" || !course_id || typeof course_id !== "string") {
       return json({ error: "quiz_id and course_id are required" }, 400);
+    }
+
+    if (allow_guests === true && restrict_to_course !== false) {
+      return json({ error: "ห้องเฉพาะรายวิชาเปิดให้บุคคลภายนอกไม่ได้" }, 400);
     }
 
     // Quiz must be owned by caller
@@ -117,6 +123,7 @@ export async function POST(req: NextRequest) {
         p_pin: candidatePin,
         p_team_mode: Boolean(team_mode),
         p_restrict: restrict_to_course !== false,
+        p_allow_guests: allow_guests === true,
       });
 
       if (!error) {

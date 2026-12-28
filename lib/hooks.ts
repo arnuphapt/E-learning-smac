@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import { guestSupabase, supabase } from "@/lib/supabase";
 
 /**
  * Custom React Hook to detect if the viewport is mobile or tablet size (<= 1024px).
@@ -43,6 +43,8 @@ export interface LiveSessionState extends Record<string, unknown> {
   current_index: number;
   team_mode: boolean;
   restrict_to_course: boolean;
+  /** Sent to the host only. */
+  allow_guests?: boolean;
   /** Client Date.now() when this response arrived; with the server `now` it gives the clock offset at fetch time. */
   fetchedAt?: number;
   me: {
@@ -56,14 +58,21 @@ export type LiveSessionError = Error & { status?: number };
 
 export interface UseLiveSessionOptions {
   isHost?: boolean;
+  /** Player without an account (page /play): guest API, anon Realtime, polling as the fallback. */
+  guest?: boolean;
 }
+
+export type LiveSignal = "players-changed" | "phase-changed";
+
+// Guests cannot read live_sessions, so a missed broadcast is caught by polling.
+const GUEST_POLL_MS = 3000;
 
 export interface UseLiveSessionResult {
   state: LiveSessionState | null;
   error: LiveSessionError | null;
   refresh: () => Promise<LiveSessionState | null>;
-  /** Ask every other client on the session channel to refetch state. */
-  signal: () => void;
+  /** Ask the other clients on the session channel to refetch state ("phase-changed" is heard by guests only). */
+  signal: (event?: LiveSignal) => void;
 }
 
 /**
@@ -73,20 +82,20 @@ export interface UseLiveSessionResult {
  */
 export function useLiveSession(
   id: string | string[] | null | undefined,
-  { isHost = false }: UseLiveSessionOptions = {}
+  { isHost = false, guest = false }: UseLiveSessionOptions = {}
 ): UseLiveSessionResult {
   const [state, setState] = useState<LiveSessionState | null>(null);
   const [error, setError] = useState<LiveSessionError | null>(null);
   const requestSeqRef = useRef(0);
   const appliedSeqRef = useRef(0);
   const subscribeRef = useRef<(() => void) | null>(null);
-  const signalRef = useRef<(() => void) | null>(null);
+  const signalRef = useRef<((event: LiveSignal) => void) | null>(null);
 
   const fetchState = useCallback(async (): Promise<LiveSessionState | null> => {
     if (!id) return null;
     const requestSeq = ++requestSeqRef.current;
     try {
-      const res = await fetch(`/api/live/${id}/state`, { cache: "no-store" });
+      const res = await fetch(`${guest ? "/api/play" : "/api/live"}/${id}/state`, { cache: "no-store" });
       const fetchedAt = Date.now();
       if (!res.ok) {
         const errJson: unknown = await res.json().catch(() => ({}));
@@ -117,10 +126,12 @@ export function useLiveSession(
       setError(e instanceof Error ? e : new Error(String(e)));
       return null;
     }
-  }, [id]);
+  }, [id, guest]);
 
   useEffect(() => {
     if (!id) return;
+
+    const client = guest ? guestSupabase() : supabase;
 
     let active = true;
     let channel: RealtimeChannel | null = null;
@@ -145,8 +156,9 @@ export function useLiveSession(
       if (!active || channel) return;
 
       let announced = false;
-      const ch = supabase.channel(`public:live_session_${id}`);
-      ch.on(
+      const ch = client.channel(`public:live_session_${id}`);
+      if (guest) ch.on("broadcast", { event: "phase-changed" }, scheduleRefetch);
+      else ch.on(
         "postgres_changes",
         {
           event: "*",
@@ -198,8 +210,8 @@ export function useLiveSession(
       }
 
       channel = ch;
-      signalRef.current = () => {
-        ch.send({ type: "broadcast", event: "players-changed", payload: {} });
+      signalRef.current = (event) => {
+        ch.send({ type: "broadcast", event, payload: {} });
       };
       ch.subscribe((status) => {
         if (!active || status !== "SUBSCRIBED") return;
@@ -217,20 +229,29 @@ export function useLiveSession(
 
     fetchState();
 
+    const pollTimer = guest
+      ? setInterval(async () => {
+          if (document.hidden) return;
+          const next = await fetchState();
+          if (next?.phase === "ended") clearInterval(pollTimer);
+        }, GUEST_POLL_MS)
+      : undefined;
+
     return () => {
       active = false;
+      clearInterval(pollTimer);
       subscribeRef.current = null;
       signalRef.current = null;
       if (signalTimer !== null) clearTimeout(signalTimer);
       // Invalidate responses from this subscription after an id change/unmount.
       appliedSeqRef.current = ++requestSeqRef.current;
       if (channel) {
-        supabase.removeChannel(channel);
+        client.removeChannel(channel);
       }
     };
-  }, [id, isHost, fetchState]);
+  }, [id, isHost, guest, fetchState]);
 
-  const signal = useCallback(() => signalRef.current?.(), []);
+  const signal = useCallback((event: LiveSignal = "players-changed") => signalRef.current?.(event), []);
 
   return { state, error, refresh: fetchState, signal };
 }

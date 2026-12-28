@@ -13,6 +13,7 @@ export function PlayerHeader({
   onToggleMute,
   team,
   rank,
+  exitHref = "/s/live",
 }: {
   title: string;
   muted: boolean;
@@ -20,12 +21,13 @@ export function PlayerHeader({
   team: TeamInfo | null | undefined;
   /** Shown next to the team name once ranks are revealed. */
   rank: number | null;
+  exitHref?: string;
 }) {
   const style = team ? getTeamStyle(team.colorNo ?? 0) : null;
   return (
     <header className="relative z-10 flex items-center justify-between gap-2 border-b pb-3">
       <div className="flex min-w-0 items-center gap-2">
-        <Link href="/s/live" className="shrink-0 text-xs font-medium text-muted-foreground transition hover:text-foreground">
+        <Link href={exitHref} className="shrink-0 text-xs font-medium text-muted-foreground transition hover:text-foreground">
           ← ออก
         </Link>
         <span className="text-xs text-border">|</span>

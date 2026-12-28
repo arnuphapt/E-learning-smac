@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { PlayerScreen } from "./player-screen";
 
 /** The room could not be loaded: message, retry and the way back to the live page. */
-export function PlayerLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+export function PlayerLoadError({ message, onRetry, exitHref = "/s/live" }: { message: string; onRetry: () => void; exitHref?: string }) {
   return (
     <PlayerScreen className="items-center justify-center p-6">
       <Card className="w-full max-w-md border-destructive/30 text-center" role="alert">
@@ -19,7 +19,7 @@ export function PlayerLoadError({ message, onRetry }: { message: string; onRetry
           <div className="flex items-center justify-center gap-3 pt-2">
             <Button onClick={onRetry}>ลองใหม่อีกครั้ง</Button>
             <Button asChild variant="outline">
-              <Link href="/s/live">กลับหน้ารายการ</Link>
+              <Link href={exitHref}>กลับหน้ารายการ</Link>
             </Button>
           </div>
         </CardContent>

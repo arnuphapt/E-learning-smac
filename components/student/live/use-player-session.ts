@@ -9,8 +9,8 @@ import type { PlayerSessionViewState, TeamInfo } from "./types";
 const noopSubscribe = () => () => {};
 
 /** Everything the student live room needs: the polled session, sound toggle, background asset and the player's team + rank. */
-export function usePlayerSession(id: string | undefined) {
-  const { state: rawState, error, refresh } = useLiveSession(id, { isHost: false });
+export function usePlayerSession(id: string | undefined, { guest = false }: { guest?: boolean } = {}) {
+  const { state: rawState, error, refresh } = useLiveSession(id, { guest });
   const state = rawState as PlayerSessionViewState | null;
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false); // portal needs document
   const [teamInfo, setTeamInfo] = useState<TeamInfo | null>(null);

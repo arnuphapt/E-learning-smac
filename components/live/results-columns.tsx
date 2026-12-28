@@ -24,7 +24,12 @@ export function playerColumns(isTeamMode: boolean, total: number): DataTableColu
     {
       accessorKey: "name",
       header: ({ column }) => <ColumnHeader column={column} title="ชื่อผู้เล่น" />,
-      cell: ({ row }) => <span className="font-semibold text-foreground">{(row.original as ResultPlayer).name}</span>,
+      cell: ({ row }) => (
+        <span className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
+          {(row.original as ResultPlayer).name}
+          {(row.original as ResultPlayer).guest && <ToneBadge tone="outline">บุคคลภายนอก</ToneBadge>}
+        </span>
+      ),
     },
     ...(isTeamMode
       ? [

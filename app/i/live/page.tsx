@@ -88,7 +88,7 @@ function LiveRoomsContent() {
         // 3. Load live sessions hosted by instructor
         const { data: sData } = await supabase
           .from("live_sessions")
-          .select("id, course_id, title, pin, phase, total, restrict_to_course, team_mode, created_at, ended_at")
+          .select("id, course_id, title, pin, phase, total, restrict_to_course, allow_guests, team_mode, created_at, ended_at")
           .eq("host_id", uid)
           .order("created_at", { ascending: false });
         setSessions(sData || []);
