@@ -567,6 +567,24 @@ export type Database = {
           },
         ]
       }
+      live_guest_rate: {
+        Row: {
+          hits: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          hits: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          hits?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       live_players: {
         Row: {
           account_id: string | null
@@ -1644,10 +1662,17 @@ export type Database = {
         }
         Returns: string
       }
+      live_guest_lookup: {
+        Args: { p_ip_key: string; p_pin: string }
+        Returns: {
+          room_id: string | null
+          status: string
+        }[]
+      }
       live_is_host: { Args: { p_session: string }; Returns: boolean }
       live_is_player: { Args: { p_session: string }; Returns: boolean }
       live_join_guest: {
-        Args: { p_name: string; p_session: string; p_user: string }
+        Args: { p_ip_key: string; p_name: string; p_session: string; p_user: string }
         Returns: string
       }
       live_join_session: {
